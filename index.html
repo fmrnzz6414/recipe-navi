@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- セキュリティ設定：外部との通信・外部ファイルの読み込みをすべて禁止しています -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#d9480f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="献立ナビ">
+<title>きょうの献立ナビ</title>
+<style>
+:root{
+  --bg:#f7f5f2;--card:#fff;--text:#22201c;--muted:#6f6a62;--line:#e7e2da;
+  --accent:#d9480f;--accent-soft:#fdeee6;--ok:#2b8a3e;--ok-soft:#e6f4e9;--warn:#a85d00;--warn-soft:#fff3db;
+  --sale:#c92a2a;--sale-soft:#ffe9e9;--danger:#d92d20;--radius:12px;--nav-h:62px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141210;--card:#1e1b18;--text:#ece8e2;--muted:#a39d94;--line:#34302b;
+  --accent:#ff8a4c;--accent-soft:#3a2418;--ok:#69db7c;--ok-soft:#1c3322;--warn:#ffc078;--warn-soft:#3a2c10;
+  --sale:#ff8787;--sale-soft:#3d1d1d;--danger:#ff6b5e}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.wrap{max-width:960px;margin:0 auto;padding:10px 14px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:18px;margin:0;font-weight:700}
+.secure{font-size:12px;color:var(--muted)}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
+.nb{border:0;background:none;color:var(--muted);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;position:relative}
+.nb .i{font-size:21px;line-height:1}
+.nb[aria-current="page"]{color:var(--accent);font-weight:700}
+.nb .dot{position:absolute;top:8px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;line-height:16px;padding:0 4px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0}
+.card h2{font-size:15px;margin:0 0 8px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cardhead h2{margin:0}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 8px}
+.muted{color:var(--muted)}
+.lbl{font-size:12px;color:var(--muted);margin:10px 0 4px}
+button{font:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-size:14px}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:none;color:var(--muted)}
+.btn.block{width:100%;justify-content:center}
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+textarea{width:100%;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1 1 180px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;line-height:1.3}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip small{font-size:11px;margin-left:3px;opacity:.9}
+.chip.sale small{color:var(--sale)} .chip.soon small{color:var(--warn)} .chip.today small{color:var(--ok)}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{flex:1;border:0;background:var(--card);color:var(--muted);padding:8px 8px;font-size:13px;cursor:pointer;border-right:1px solid var(--line);white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;white-space:nowrap;font-weight:600}
+.b-ok{background:var(--ok-soft);color:var(--ok)} .b-warn{background:var(--warn-soft);color:var(--warn)} .b-sale{background:var(--sale-soft);color:var(--sale)} .b-mute{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.rc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.rc .nm{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.rc .nm button{border:0;background:none;padding:0;color:var(--text);font-weight:700;font-size:16px;text-align:left;cursor:pointer;line-height:1.4}
+.rc .ln{font-size:13px;color:var(--muted)}
+.rc .ln b{color:var(--text);font-weight:600}
+.rc .ln .use{color:var(--ok);font-weight:600}
+.rc .ln .miss{color:var(--warn);font-weight:600}
+.rc .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.list{list-style:none;margin:0;padding:0}
+.li{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.li .nmb{flex:1;min-width:0;border:0;background:none;color:var(--text);text-align:left;padding:0;font-size:15px;cursor:pointer}
+.li .nmb .s{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .nmb .s.wrap{white-space:normal}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin:0 -14px;padding-left:14px;padding-right:14px}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chips.scroll .chip{flex:none}
+details.filt{margin-top:10px}
+details.filt summary{cursor:pointer;font-size:13px;color:var(--accent);list-style-position:inside}
+details.filt summary .muted{font-size:13px}
+.li input[type=checkbox]{width:22px;height:22px;flex:none}
+.li.done .nmb{text-decoration:line-through;color:var(--muted)}
+.li select{font-size:13px;padding:4px 6px;border-radius:8px}
+.ing{display:flex;flex-wrap:wrap;gap:5px}
+.ing span{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--line)}
+.ing .have{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.ing .sub{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.ing .miss{background:var(--card);color:var(--text)}
+.ing .st{color:var(--muted);border-style:dashed}
+.empty{text-align:center;padding:22px 10px}
+.empty p{color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:18px;width:min(560px,94vw);max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h3{margin:0 0 10px;font-size:17px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field>span{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dlgbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.dlgbtns .left{margin-right:auto}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted)}
+body.dragging .drop{border-color:var(--accent);background:var(--accent-soft)}
+details.help{margin-top:8px;font-size:13px;color:var(--muted)}
+details.help summary{cursor:pointer;color:var(--accent)}
+details.help li{margin:4px 0}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin:8px 0}
+.prompt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:16px 8px 8px}
+footer a{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media (max-width:520px){ .grid2{grid-template-columns:1fr} .secure{width:100%} .results{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <h1>🍳 きょうの献立ナビ</h1>
+    <span class="secure">🔒 外部通信なし・データはこの端末だけに保存</span>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<nav class="bottom" aria-label="画面の切り替え"><div class="in" id="nav"></div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ===== 設定（公開時に書き換えてください） ===== */
+const PROMO = { url: '', label: '高機能版はこちら' };   // 例: BOOTHの商品ページURL。空なら表示しません
+const VERSION = '1.1.0';
+
+const STORE_KEY = 'recipe-navi:v1';
+const DRAFT_KEY = 'recipe-navi:draft';   // AIの回答の貼り付け欄（タブを閉じると消える）
+const MOODS = ['がっつり','さっぱり','あっさり','こってり','時短','作り置き向き','子ども向け','お酒に合う'];
+const CATS = ['主菜','副菜','汁物','ご飯・麺'];
+const TIP_CAT = 'コツ・基本';               // 料理のコツなどのページ。レシピ帳には残すが、提案には出さない
+const ALL_CATS = [...CATS, TIP_CAT];
+const isTip = r => r.cat===TIP_CAT;
+const GENRES = ['和食','洋食','中華','その他'];
+const PLACES = ['冷蔵','冷凍','常温'];
+
+/* ===== 食材の辞書（名前|グループ|種類|別の書き方,…）=====
+   グループ：同じグループは「代わりに使える」候補。名前とグループが同じものは「総称」（豚肉＝豚こま・豚バラ…のどれでもOK）
+   種類：meat fish veg leaf egg dairy tofu dry can grain season(調味料) sauce(常備しない調味料) aroma(香味) garnish(飾り・お好みで) other */
+const DICT_SRC = `
+豚肉||meat|ぶた肉,ポーク,豚薄切り肉,豚薄切り,豚肉薄切り
+豚こま|豚肉|meat|豚こま切れ肉,豚こま切れ,豚こま切肉,豚小間,豚切り落とし,豚切り落とし肉,豚こま肉
+豚バラ|豚肉|meat|豚バラ肉,豚ばら肉,豚ばら,豚三枚肉,豚バラ薄切り
+豚ロース|豚肉|meat|豚ロース肉,豚肩ロース,豚肩ロース肉,とんかつ用
+豚もも|豚肉|meat|豚もも肉,豚モモ肉,豚ヒレ,豚ひれ
+ひき肉||meat|挽肉,挽き肉,ひきにく,ミンチ
+豚ひき肉|ひき肉|meat|豚ひき,豚挽肉,豚挽き肉,豚ひきにく,豚ミンチ
+鶏ひき肉|ひき肉|meat|鶏ひき,鶏挽肉,鶏挽き肉,鶏ひきにく,鶏ミンチ,とりひき肉
+合いびき肉|ひき肉|meat|合びき肉,合挽き肉,合い挽き肉,合挽肉,合いびき,あいびき肉,合挽き
+牛ひき肉|ひき肉|meat|牛挽肉,牛ミンチ
+鶏肉||meat|とり肉,鳥肉,チキン
+鶏もも|鶏肉|meat|鶏もも肉,鶏モモ肉,とりもも,骨付き鶏もも
+鶏むね|鶏肉|meat|鶏むね肉,鶏胸肉,鶏ムネ肉,とりむね
+ささみ|鶏肉|meat|鶏ささみ,ささ身,鶏ささ身
+手羽|鶏肉|meat|手羽元,手羽先,手羽中
+牛肉||meat|牛こま,牛こま切れ,牛薄切り,牛切り落とし,牛バラ,牛ばら,牛もも,牛ロース,ビーフ,牛肩ロース,牛すじ
+ベーコン|加工肉|meat|ハーフベーコン,ブロックベーコン,厚切りベーコン
+ハム|加工肉|meat|ロースハム,生ハム
+ウインナー|加工肉|meat|ウィンナー,ソーセージ,ウインナーソーセージ
+鮭|魚|fish|さけ,サケ,しゃけ,生鮭,塩鮭,甘塩鮭,サーモン,銀鮭
+さば|魚|fish|鯖,サバ,塩さば
+あじ|魚|fish|鯵,アジ,真あじ,あじフィーレ
+ぶり|魚|fish|鰤,ブリ
+たら|魚|fish|鱈,タラ,真だら,生だら
+めかじき|魚|fish|メカジキ,かじき,カジキ
+さんま|魚|fish|秋刀魚,サンマ
+いわし|魚|fish|鰯,イワシ
+かれい|魚|fish|カレイ,鰈
+えび|魚介|fish|海老,エビ,むきえび,むきエビ,芝えび,ブラックタイガー
+いか|魚介|fish|イカ,烏賊,するめいか
+たこ|魚介|fish|タコ,蛸,ゆでだこ
+あさり|魚介|fish|アサリ,浅利
+ほたて|魚介|fish|帆立,ホタテ,ベビーホタテ
+しらす|魚|fish|ちりめんじゃこ,じゃこ,しらす干し
+たらこ|魚卵|fish|明太子,めんたいこ,辛子明太子
+かにかま|練り物|fish|かに風味かまぼこ,カニカマ,かにかまぼこ
+ちくわ|練り物|fish|竹輪,チクワ
+かまぼこ|練り物|fish|蒲鉾
+はんぺん|練り物|fish|
+さつま揚げ|練り物|fish|さつまあげ
+ツナ|缶詰|can|ツナ缶,シーチキン
+さば缶|缶詰|can|鯖缶,サバ缶,さばの水煮缶,さば水煮缶
+玉ねぎ||veg|たまねぎ,タマネギ,玉葱,新玉ねぎ,新たまねぎ,紫玉ねぎ,玉ネギ
+長ねぎ|ねぎ|veg|ねぎ,ネギ,白ねぎ,長ネギ,葱,白髪ねぎ
+青ねぎ|ねぎ|veg|小ねぎ,万能ねぎ,刻みねぎ,九条ねぎ,細ねぎ,青ネギ,小ネギ,あさつき
+にんじん||veg|人参,ニンジン
+じゃがいも||veg|ジャガイモ,じゃが芋,馬鈴薯,新じゃが,新じゃがいも,メークイン,男爵いも
+さつまいも||veg|さつま芋,サツマイモ,薩摩芋
+里いも||veg|里芋,さといも,サトイモ
+長いも||veg|長芋,山芋,大和芋,とろろ
+キャベツ||veg|きゃべつ,新キャベツ,春キャベツ
+白菜||leaf|はくさい,ハクサイ
+レタス|サラダ菜|leaf|サニーレタス,リーフレタス,サラダ菜,ロメインレタス
+ベビーリーフ|サラダ菜|garnish|
+きゅうり||veg|胡瓜,キュウリ
+トマト||veg|ミニトマト,プチトマト,完熟トマト
+トマト缶||can|ホールトマト,カットトマト,トマト水煮,あらごしトマト,トマトピューレ,トマトソース,トマトペースト
+なす||veg|茄子,ナス,米なす,長なす
+ピーマン||veg|
+パプリカ|ピーマン|veg|赤パプリカ,黄パプリカ
+ししとう|ピーマン|veg|しし唐,しし唐辛子,ししとうがらし
+大根||veg|だいこん,ダイコン
+かぶ||veg|蕪,カブ
+ほうれん草|葉物|leaf|ほうれんそう,ホウレンソウ
+小松菜|葉物|leaf|こまつな,コマツナ
+チンゲン菜|葉物|leaf|青梗菜,ちんげん菜,チンゲンサイ
+水菜|葉物|leaf|みず菜,ミズナ
+春菊|葉物|leaf|しゅんぎく
+ニラ||leaf|にら,韮
+もやし||leaf|モヤシ,豆もやし,大豆もやし
+ブロッコリー||veg|
+カリフラワー||veg|
+アスパラ||veg|アスパラガス
+ごぼう||veg|牛蒡,ゴボウ,ささがきごぼう
+れんこん||veg|蓮根,レンコン
+かぼちゃ||veg|南瓜,カボチャ
+ズッキーニ||veg|
+コーン||veg|とうもろこし,トウモロコシ,スイートコーン,コーン缶,ホールコーン
+枝豆||veg|えだまめ,えだ豆
+いんげん||veg|さやいんげん,インゲン,いんげん豆
+絹さや||veg|きぬさや,スナップえんどう,さやえんどう
+オクラ||veg|おくら
+セロリ||veg|
+大葉||veg|青じそ,しその葉,青紫蘇
+三つ葉||garnish|みつば,ミツバ
+パセリ||garnish|乾燥パセリ
+パクチー||veg|香菜,シャンツァイ
+バジル||garnish|
+きのこ||veg|キノコ,好みのきのこ
+しいたけ|きのこ|veg|椎茸,シイタケ,生しいたけ,干ししいたけ
+しめじ|きのこ|veg|ぶなしめじ,シメジ,ブナシメジ
+えのき|きのこ|veg|えのきだけ,エノキ,えのき茸
+まいたけ|きのこ|veg|舞茸,マイタケ
+エリンギ|きのこ|veg|
+マッシュルーム|きのこ|veg|
+レモン||veg|檸檬
+アボカド||veg|
+りんご||veg|林檎,リンゴ
+にんにくの芽||veg|茎にんにく
+にんにく|香味|aroma|ニンニク,大蒜
+しょうが|香味|aroma|生姜,ショウガ,新しょうが
+おろしにんにく|香味|season|すりおろしにんにく,おろしニンニク,にんにくチューブ,チューブにんにく,すりおろしニンニク
+おろししょうが|香味|season|おろし生姜,すりおろし生姜,すりおろししょうが,しょうがチューブ,チューブしょうが,しょうが汁,しょうがのしぼり汁,生姜汁
+卵||egg|たまご,玉子,タマゴ,鶏卵,溶き卵,卵黄,卵白,全卵,ゆで卵
+うずらの卵||egg|うずら卵,うずら
+牛乳|乳製品|dairy|ミルク,低脂肪乳
+生クリーム|乳製品|dairy|ホイップクリーム
+ヨーグルト|乳製品|dairy|
+チーズ||dairy|ピザ用チーズ,スライスチーズ,とろけるチーズ,シュレッドチーズ,モッツァレラ,クリームチーズ,カマンベール
+粉チーズ|チーズ|garnish|パルメザンチーズ,パルメザン
+豆腐||tofu|木綿豆腐,絹豆腐,絹ごし豆腐,とうふ,充填豆腐
+厚揚げ|豆腐|tofu|生揚げ,あつあげ
+油揚げ||tofu|油あげ,あぶらあげ,うす揚げ,薄揚げ
+納豆||tofu|ひきわり納豆
+こんにゃく||other|蒟蒻,しらたき,糸こんにゃく,板こんにゃく
+春雨||dry|はるさめ,緑豆春雨,ハルサメ
+わかめ||dry|ワカメ,乾燥わかめ,カットわかめ,生わかめ,塩蔵わかめ
+ひじき||dry|芽ひじき,長ひじき
+切り干し大根||dry|切干大根,切り干しだいこん
+高野豆腐||dry|凍り豆腐
+昆布||dry|だし昆布
+のり||garnish|海苔,焼きのり,刻みのり,切りのり,もみのり,韓国のり,味付けのり
+かつお節||garnish|鰹節,削り節,おかか,花かつお
+白ごま||garnish|ごま,ゴマ,胡麻,いりごま,白いりごま,すりごま,白すりごま,黒ごま,炒りごま
+天かす||garnish|揚げ玉
+ご飯|主食|grain|ごはん,白ご飯,温かいご飯,米,白米,ライス,冷やご飯
+チキンライス||other|
+パン||grain|食パン,バゲット,フランスパン,ロールパン,バンズ
+スパゲティ|パスタ|grain|スパゲッティ,スパゲッティー,パスタ,ペンネ,マカロニ,フェットチーネ,リングイネ
+うどん||grain|ゆでうどん,冷凍うどん
+そば||grain|蕎麦,日本そば
+中華麺||grain|中華めん,焼きそば麺,焼きそば用麺,ラーメン,生ラーメン,蒸し麺
+そうめん||grain|素麺,ひやむぎ
+餃子の皮||other|ぎょうざの皮,ギョーザの皮
+春巻きの皮||other|春巻き皮
+塩||season|食塩,あら塩,粗塩,天然塩,ほんじお,岩塩
+こしょう||season|胡椒,コショウ,黒こしょう,黒コショウ,粗びき黒こしょう,粗挽き黒胡椒,ブラックペッパー,白こしょう,ペッパー
+塩こしょう||season|塩コショウ,塩胡椒
+砂糖||season|さとう,上白糖,三温糖,きび砂糖,グラニュー糖,てんさい糖,黒糖
+しょうゆ||season|醤油,しょう油,醬油,濃口しょうゆ,薄口しょうゆ,うすくちしょうゆ
+みりん||season|味醂,本みりん
+酒||season|料理酒,日本酒,清酒
+酢||season|米酢,穀物酢,黒酢,すし酢,りんご酢,ワインビネガー,ビネガー
+みそ||season|味噌,ミソ,合わせみそ,合わせ味噌,白みそ,赤みそ,麦みそ
+油||season|サラダ油,米油,揚げ油,キャノーラ油,植物油,なたね油,太白ごま油
+ごま油||season|胡麻油,ゴマ油
+オリーブオイル||season|オリーブ油
+バター||season|有塩バター,無塩バター,マーガリン
+マヨネーズ||season|マヨ
+ケチャップ||season|トマトケチャップ
+ソース||season|ウスターソース,中濃ソース,とんかつソース,お好みソース,お好み焼きソース,焼きそばソース
+オイスターソース||season|カキ油,牡蠣油
+ポン酢||season|ぽん酢,ポン酢しょうゆ,ぽん酢しょうゆ
+めんつゆ||season|麺つゆ,つゆ,本つゆ,そばつゆ,つゆの素
+白だし||season|
+だし||season|だし汁,出汁,和風だし,だしの素,顆粒だし,ほんだし,かつおだし,だしパック
+コンソメ||season|洋風スープの素,ブイヨン,固形コンソメ,顆粒コンソメ
+鶏がらスープの素||season|鶏がら,鶏ガラ,鶏がらスープ,中華スープの素,中華だし,ウェイパー,創味シャンタン,ガラスープ
+片栗粉||season|かたくり粉
+小麦粉||season|薄力粉,強力粉
+米粉||season|
+パン粉||season|生パン粉,乾燥パン粉
+天ぷら粉||season|から揚げ粉,唐揚げ粉
+水||season|お湯,湯,熱湯,冷水,氷水
+はちみつ||season|蜂蜜,ハチミツ
+唐辛子||season|赤唐辛子,鷹の爪,輪切り唐辛子,一味唐辛子,一味,七味,七味唐辛子,糸唐辛子
+からし||season|練りからし,和からし,マスタード,粒マスタード
+わさび||season|練りわさび
+ラー油||season|
+カレー粉||season|
+白ワイン||season|ワイン,赤ワイン
+レモン汁||season|レモン果汁
+塩昆布||season|
+塩こうじ||season|塩麹
+ごまだれ||sauce|
+焼肉のたれ||sauce|焼き肉のたれ,焼肉屋さん,焼肉のタレ
+豆板醤||sauce|トウバンジャン
+甜麺醤||sauce|テンメンジャン
+コチュジャン||sauce|
+ナンプラー||sauce|魚醤
+カレールー||sauce|カレールウ,カレーのルー
+シチュールー||sauce|シチューのルー,クリームシチューの素
+ゆずこしょう||sauce|柚子胡椒,柚子こしょう
+`;
+// 「代わりに使える」とみなすグループ
+const SUBST = new Set(['豚肉','鶏肉','牛肉','ひき肉','加工肉','魚','魚介','葉物','きのこ','ねぎ','チーズ','ピーマン','サラダ菜','練り物']);
+// 何日目から「早めに使う」にするか（種類ごと）
+const SOON_DAYS = {meat:2, fish:2, leaf:3, tofu:3, veg:5, egg:10, dairy:7, can:365, dry:120, grain:30, other:7, garnish:5, x:5};
+
+function kataToHira(s){ return s.replace(/[\u30a1-\u30f6]/g, c=>String.fromCharCode(c.charCodeAt(0)-0x60)); }
+function norm(s){
+  return kataToHira(String(s||'').normalize('NFKC').toLowerCase())
+    .replace(/[\s・、,，.。:：'"`「」『』()（）\[\]【】〈〉<>\-ー－—~〜～!！?？*＊/]/g,'');
+}
+// 総称（レシピに「豚肉」とあれば、冷蔵庫の豚こま・豚バラ…のどれでもOK）
+const GENERIC = new Set(['豚肉','ひき肉','鶏肉','牛肉','きのこ']);
+const DICT=[], ALIAS=[];
+for(const line of DICT_SRC.trim().split('\n')){
+  const [name,group,kind,al]=line.split('|');
+  const e={name, key:name, group:group||name, kind, head:GENERIC.has(name)};
+  DICT.push(e);
+  for(const a of [name, ...(al||'').split(',')]) if(a) ALIAS.push({a:norm(a), e});
+}
+ALIAS.sort((x,y)=>y.a.length-x.a.length);
+const BY_KEY=new Map(DICT.map(e=>[e.key,e]));
+const DEFAULT_STAPLES = DICT.filter(e=>e.kind==='season'||e.kind==='aroma'||e.key==='ご飯').map(e=>e.key);
+
+/* ===== 保存 ===== */
+function freshState(){
+  return {version:1, recipes:[], pantry:[], shop:[], menu:[], tomb:{recipe:{},pantry:{},shop:{},menu:{}},
+    settings:{device:'', family:'', staples:[...DEFAULT_STAPLES], aliases:[]}};
+}
+const str=(v,n)=>String(v==null?'':v).slice(0,n);
+const isYmd=v=>typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const num=(v,min,max)=>{ const x=Number(v); return Number.isFinite(x)&&x>=min&&x<=max ? x : null; };
+function cleanRecipe(r){
+  if(!r || typeof r!=='object' || !str(r.name,200).trim()) return null;
+  return {id:str(r.id,40)||uid(), name:str(r.name,200).trim(), url:cleanUrl(r.url)||'',
+    genre:str(r.genre,20), cat:ALL_CATS.includes(r.cat)?r.cat:'', tags:Array.isArray(r.tags)?[...new Set(r.tags.map(t=>str(t,20)).filter(t=>MOODS.includes(t)))]:[],
+    time:num(r.time,1,999), score:num(r.score,0,5)||0, ing:str(r.ing,6000), memo:str(r.memo,2000),
+    last:isYmd(r.last)?r.last:'', src:str(r.src,20), upd:num(r.upd,0,9e15)||Date.now()};
+}
+function cleanPantry(p){
+  if(!p || !str(p.name,60).trim()) return null;
+  const name=str(p.name,60).trim();
+  return {id:str(p.id,40)||uid(), name, key:keyOf(name), place:PLACES.includes(p.place)?p.place:'冷蔵',
+    added:isYmd(p.added)?p.added:today(), bought:isYmd(p.bought)?p.bought:'', sale:isYmd(p.sale)?p.sale:'', upd:num(p.upd,0,9e15)||Date.now()};
+}
+function cleanShop(s){
+  if(!s || !str(s.name,60).trim()) return null;
+  return {id:str(s.id,40)||uid(), name:str(s.name,60).trim(), checked:!!s.checked, from:str(s.from,200), upd:num(s.upd,0,9e15)||Date.now()};
+}
+function cleanMenu(m){
+  if(!m || !isYmd(m.date) || !str(m.name,200).trim()) return null;
+  return {id:str(m.id,40)||uid(), date:m.date, rid:str(m.rid,40), name:str(m.name,200).trim(), url:cleanUrl(m.url)||'', upd:num(m.upd,0,9e15)||Date.now()};
+}
+function cleanTomb(t){
+  const out={};
+  if(t && typeof t==='object') for(const [k,v] of Object.entries(t).slice(0,5000)){ const n=num(v,0,9e15); if(n) out[str(k,200)]=n; }
+  return out;
+}
+function sanitize(s){
+  if(!s || typeof s!=='object' || !Array.isArray(s.recipes)) return null;
+  const st=s.settings||{};
+  const out={version:1,
+    recipes:s.recipes.slice(0,5000).map(cleanRecipe).filter(Boolean),
+    pantry:[], shop:[], menu:[],
+    tomb:{recipe:cleanTomb(s.tomb&&s.tomb.recipe), pantry:cleanTomb(s.tomb&&s.tomb.pantry), shop:cleanTomb(s.tomb&&s.tomb.shop), menu:cleanTomb(s.tomb&&s.tomb.menu)},
+    settings:{device:str(st.device,30), family:str(st.family,500),
+      staples:Array.isArray(st.staples)?[...new Set(st.staples.map(x=>str(x,60)).filter(Boolean))]:[...DEFAULT_STAPLES],
+      aliases:Array.isArray(st.aliases)?st.aliases.filter(a=>a&&a.from&&a.to).slice(0,500).map(a=>({from:str(a.from,40),to:str(a.to,40)})):[]}};
+  // 食材の判定は言い換え辞書を使うので、設定を先に入れてから冷蔵庫を読む
+  const prev=state; state=out;
+  try{
+    out.pantry=Array.isArray(s.pantry)?s.pantry.slice(0,1000).map(cleanPantry).filter(Boolean):[];
+    out.shop=Array.isArray(s.shop)?s.shop.slice(0,1000).map(cleanShop).filter(Boolean):[];
+    out.menu=Array.isArray(s.menu)?s.menu.slice(0,1000).map(cleanMenu).filter(Boolean):[];
+  } finally { state=prev; }
+  return out;
+}
+function load(){
+  try{ const raw=localStorage.getItem(STORE_KEY); if(raw){ const s=sanitize(JSON.parse(raw)); if(s) return s; } }catch(e){}
+  return freshState();
+}
+function save(){
+  pruneTomb();
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('保存できませんでした。ブラウザの設定（プライベートモード等）を確認してください'); }
+}
+function pruneTomb(){
+  const lim=Date.now()-45*86400000;
+  for(const t of Object.values(state.tomb)) for(const k of Object.keys(t)) if(t[k]<lim) delete t[k];
+  const old=ymd(new Date(Date.now()-60*86400000));
+  state.menu=state.menu.filter(m=>m.date>=old);
+}
+let state=freshState();
+state=load();
+const view={tab:'suggest', moods:[], cat:'', genres:[], time:'', maxMiss:2, focus:null, showN:12, filtOpen:false,
+  rq:'', rfilter:'all', rsort:'name', rShowN:80, addBought:false, addSale:false, addPlace:'冷蔵'};
+
+/* ===== 小道具 ===== */
+function uid(){ return Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,6); }
+function cleanUrl(u){
+  if(!u) return null;
+  try{ const x=new URL(String(u).trim()); if(x.protocol!=='http:' && x.protocol!=='https:') return null; return x.href; }
+  catch(e){ return null; }
+}
+function hostOf(u){ try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return ''; } }
+const pad=n=>String(n).padStart(2,'0');
+function ymd(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function today(){ return ymd(new Date()); }
+function daysSince(s){
+  if(!isYmd(s)) return 0;
+  const [y,m,d]=s.split('-').map(Number);
+  const t=new Date(); t.setHours(0,0,0,0);
+  return Math.round((t-new Date(y,m-1,d))/86400000);
+}
+function md(s){ if(!isYmd(s)) return ''; const [,m,d]=s.split('-'); return `${+m}/${+d}`; }
+function h(tag, attrs, ...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null || v===false) continue;
+    if(k==='class') el.className=v;
+    else if(k==='style') el.style.cssText=v;
+    else if(k==='value') el.value=v;
+    else if(k==='checked') el.checked=!!v;
+    else if(k==='selected') el.selected=!!v;
+    else if(k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v===true?'':v);
+  }
+  for(const k of kids.flat(Infinity)){ if(k==null || k===false) continue; el.append(k instanceof Node ? k : document.createTextNode(String(k))); }
+  return el;
+}
+let toastTimer;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2800); }
+function download(name, text, type){
+  const blob=new Blob([text],{type}); const a=h('a',{href:URL.createObjectURL(blob), download:name});
+  document.body.append(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500);
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); toast('コピーしました'); return true; }
+  catch(e){
+    const ta=h('textarea',{style:'position:absolute;left:-9999px'}); ta.value=t; document.body.append(ta); ta.select();
+    let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
+    ta.remove(); toast(ok?'コピーしました':'コピーできませんでした。長押しで選択してコピーしてください'); return ok;
+  }
+}
+function dialog(title, ...kids){
+  const d=h('dialog',{}, h('h3',{},title), ...kids);
+  d.addEventListener('close',()=>d.remove());
+  document.body.append(d); d.showModal(); return d;
+}
+function linkTo(url, label, cls){ return h('a',{href:url, target:'_blank', rel:'noopener noreferrer', class:cls||'btn small'}, label); }
+
+/* ===== 食材の名前 → 食材キー ===== */
+const keyCache=new Map();
+function lookup(name){
+  const n=norm(name); if(!n) return null;
+  for(const al of state.settings.aliases){
+    const f=norm(al.from);
+    if(f && n.includes(f)){
+      const t=norm(al.to); const hit=ALIAS.find(x=>t.includes(x.a));
+      return hit ? hit.e : {key:'x:'+t, name:al.to, group:'x:'+t, kind:'x', head:false};
+    }
+  }
+  const hit=ALIAS.find(x=>n.includes(x.a));
+  return hit ? hit.e : null;
+}
+function keyOf(name){
+  const n=norm(name);
+  if(keyCache.has(n)) return keyCache.get(n);
+  const e=lookup(name); const k=e?e.key:'x:'+n;
+  keyCache.set(n,k); return k;
+}
+function entryOf(key){ return BY_KEY.get(key) || null; }
+function kindOf(key){ const e=entryOf(key); return e?e.kind:'x'; }
+function displayOf(key, raw){ const e=entryOf(key); return e?e.name:(raw||key.replace(/^x:/,'')); }
+
+/* ===== 材料欄の読み取り ===== */
+const QTY_RE=/(大さじ|小さじ|大匙|小匙|カップ|少々|少量|適量|適宜|お好みで|好みで|ひとつまみ|ふたつまみ|ひとかけ|ひとつかみ|半分|半量|各|約|大\s?\d|小\s?\d|\d)/;
+const HEADER_RE=/^(材料|作り方|手順|調味料|合わせ調味料|下準備|下ごしらえ|ポイント|コツ|たれ|タレ|ソース|トッピング|仕上げ|飾り)$/;
+function splitNameQty(s){
+  const m=s.match(QTY_RE);
+  if(!m || m.index===0) return m && m.index===0 ? {name:'', qty:s} : {name:s, qty:''};
+  return {name:s.slice(0,m.index), qty:s.slice(m.index)};
+}
+const parseCache=new Map();
+function parseIngredients(text){
+  text=String(text||'');
+  if(parseCache.has(text)) return parseCache.get(text);
+  const out=[], seen=new Set();
+  for(let line of text.split(/\r?\n/)){
+    line=line.normalize('NFKC').replace(/\*\*/g,'').trim();
+    if(!line || /^\|?\s*:?-{3,}/.test(line)) continue;
+    let name, qty;
+    if(line.startsWith('|')){
+      const cells=line.split('|').map(c=>c.trim()).filter(Boolean);
+      name=cells[0]||''; qty=cells.slice(1).join(' ');
+    } else {
+      if(/^[~〜]+.*[~〜]+$/.test(line)) continue;            // ～豚ひき肉～ のような見出し
+      line=line.replace(/[(（\[【〈<][^)）\]】〉>]*[)）\]】〉>]/g,' ').trim();   // かっこの中は補足なので除く
+      if(!line) continue;
+      ({name,qty}=splitNameQty(line));
+    }
+    name=name.replace(/[(（\[【][^)）\]】]*[)）\]】]/g,'').replace(/[「」『』]/g,'')
+      .replace(/^[^\p{L}\p{N}]+/u,'')                         // 先頭の ● ☆ ✿ ・ などの印
+      .replace(/^[A-Za-z](?=\s|[^\x00-\x7F])\s*/,'')          // 先頭の A（合わせ調味料の印）
+      .replace(/\s*(\.{2,}|[:：…‥])\s*$/,'').replace(/\s+$/,'')
+      .replace(/([^\x00-\x7F])\s?[A-Z]$/,'$1')                 // 末尾の A
+      .replace(/\s*(\.{2,}|[:：…‥])\s*$/,'').trim();
+    qty=qty.replace(/^[\s.:：…‥]+/,'').trim();
+    if(!name) continue;
+    if(!qty){
+      if(HEADER_RE.test(name) || /(の?たれ|ソース|調味料|用|材料|下味|衣)$/.test(name) || /[:：]$/.test(name)) continue;
+      if(name.length>14 || (/[をにでてが]/.test(name) && name.length>6) || /(する|る|く|す|ます|ておく|た|。)$/.test(name) && name.length>6) continue;
+    }
+    if(/^\d+人分$/.test(name)) continue;
+    if(!qty && /^(なし|無し|特になし|-)$/.test(name)) continue;
+    const optional=/適宜|お好み|好みで|あれば|飾り|トッピング/.test(qty+name);
+    const parts=name.split(/[、,・\/]/).map(x=>x.trim()).filter(Boolean);
+    for(const p of (parts.length?parts:[name])){
+      const nm=p.replace(/^(好みの|お好みの|お好みで)/,'').trim().slice(0,40); if(!nm) continue;
+      const key=keyOf(nm);
+      if(seen.has(key)) continue; seen.add(key);
+      out.push({name:nm, qty:qty.slice(0,40), key, optional});
+    }
+  }
+  if(parseCache.size>3000) parseCache.clear();
+  parseCache.set(text,out);
+  return out;
+}
+const SEASONING_QTY=/^(大さじ|小さじ|大匙|小匙|少々|少量|適量|ひとつまみ|ふたつまみ|各|大\d|小\d)/;
+function classify(it){
+  const k=kindOf(it.key);
+  if(state.settings.staples.includes(it.key)) return 'staple';
+  if(k==='garnish' || it.optional) return 'opt';
+  if(k==='x' && SEASONING_QTY.test(it.qty)) return 'staple';     // 辞書にないが「大さじ・少々」の物は調味料とみなす
+  if(k==='x' && /(の素|スープ|ソース|たれ|タレ|ドレッシング|つゆ|調味料|だし|粉)$/.test(it.name)) return 'staple';
+  return 'need';
+}
+function guessCat(name){
+  if(/(スープ|汁|ポタージュ|ミネストローネ|お吸い物|豚汁|けんちん)/.test(name)) return '汁物';
+  if(/(丼|ライス|ご飯|ごはん|飯|チャーハン|炒飯|ピラフ|リゾット|パスタ|スパゲ|ペペロン|カルボナーラ|ナポリタン|うどん|そば|ラーメン|麺|サンド|トースト|ピザ|おにぎり|雑炊|茶漬け|カレー(?!炒め|粉|風味|味))/.test(name)) return 'ご飯・麺';
+  if(/(サラダ|ナムル|和え|あえ|おひたし|お浸し|煮びたし|浸し|漬け|マリネ|きんぴら|酢の物|ピクルス|冷奴|冷や奴)/.test(name)) return '副菜';
+  return '主菜';
+}
+const catOf=r=>r.cat||guessCat(r.name);
+function tagsOf(r){ const t=new Set(r.tags); if(r.time && r.time<=20) t.add('時短'); return t; }
+
+/* ===== 冷蔵庫の状態 ===== */
+const saleActive=p=>p.sale && daysSince(p.sale)<=2;
+const boughtToday=p=>p.bought && daysSince(p.bought)===0;
+function soonLimit(p){ if(p.place==='冷凍') return 30; const k=kindOf(p.key); if(p.place==='常温') return Math.max(SOON_DAYS[k]||7, 14); return SOON_DAYS[k]||5; }
+const isSoon=p=>daysSince(p.added)>=soonLimit(p);
+function prio(p){ return 1 + (boughtToday(p)?2:0) + (saleActive(p)?3:0) + (isSoon(p)?2.5:0); }
+function pantryMarks(p){
+  const m=[];
+  if(saleActive(p)) m.push(['特売','sale']);
+  if(boughtToday(p)) m.push(['今日買った','today']);
+  else if(isSoon(p)) m.push(['早めに','soon']);
+  return m;
+}
+function pantryCtx(){
+  const byKey=new Map(), byGroup=new Map(), unknown=[];
+  for(const p of state.pantry){
+    const e=entryOf(p.key);
+    (byKey.get(p.key)||byKey.set(p.key,[]).get(p.key)).push(p);
+    if(e) (byGroup.get(e.group)||byGroup.set(e.group,[]).get(e.group)).push(p);
+    else unknown.push({n:norm(p.name), p});
+  }
+  return {byKey, byGroup, unknown};
+}
+const best=list=>list && list.length ? list.reduce((a,b)=>prio(b)>prio(a)?b:a) : null;
+function matchRecipe(r, ctx){
+  const items=parseIngredients(r.ing);
+  const have=[], sub=[], miss=[], staple=[], opt=[];
+  for(const it of items){
+    const c=classify(it);
+    if(c==='staple'){ staple.push(it); continue; }
+    const e=entryOf(it.key);
+    let p=best(ctx.byKey.get(it.key));
+    if(!p && e && !e.head) p=best(ctx.byKey.get(e.group));            // 冷蔵庫に「豚肉」とだけある
+    if(!p && e && e.head) p=best(ctx.byGroup.get(e.group));            // レシピが「豚肉」とだけ書いている
+    if(!p && !e){ const n=norm(it.name); const u=ctx.unknown.find(x=>x.n.length>=2 && n.length>=2 && (x.n.includes(n)||n.includes(x.n))); if(u) p=u.p; }
+    if(p){ (c==='opt'?opt:have).push({it,p}); continue; }
+    if(c==='opt'){ opt.push({it,p:null}); continue; }
+    const s=e && SUBST.has(e.group) ? best(ctx.byGroup.get(e.group)) : null;
+    if(s) sub.push({it,p:s}); else miss.push({it});
+  }
+  return {items, have, sub, miss, staple, opt};
+}
+function rankRecipes(){
+  const ctx=pantryCtx();
+  const focus=focusSet();
+  const t=today();
+  const out=[];
+  for(const r of state.recipes){
+    if(isTip(r)) continue;
+    if(view.cat && catOf(r)!==view.cat) continue;
+    if(view.genres.length && !view.genres.includes(r.genre||'未設定')) continue;
+    const m=matchRecipe(r, ctx);
+    const noIng=!m.items.length;
+    if(!noIng && state.pantry.length && view.maxMiss<9 && m.miss.length>view.maxMiss) continue;
+    if(view.time){ const lim=+view.time; if(r.time && r.time>lim) continue; }
+    let s=0;
+    for(const x of m.have) s+=prio(x.p)*1.5 + (focus.has(x.p.id)?3:0);
+    for(const x of m.sub)  s+=prio(x.p)*0.8 + (focus.has(x.p.id)?1.5:0);
+    s-=m.miss.length*2.5;
+    if(noIng) s-=4;
+    const needN=m.have.length+m.sub.length+m.miss.length;
+    if(needN) s+=2*(m.have.length+m.sub.length*0.5)/needN;
+    if(view.moods.length){ const tg=tagsOf(r); const hit=view.moods.filter(x=>tg.has(x)).length; s+= hit ? hit*3 : -2; }
+    if(view.time && !r.time) s-=1;
+    s+=(r.score||0)*0.4;
+    if(r.last){ const d=daysSince(r.last); if(d<7) s-=3; else if(d<14) s-=1.5; }
+    if(state.menu.some(x=>x.date===t && (x.rid===r.id || x.name===r.name))) s-=5;
+    out.push({r, m, s, noIng});
+  }
+  out.sort((a,b)=>b.s-a.s || (b.r.score||0)-(a.r.score||0) || a.r.name.localeCompare(b.r.name,'ja'));
+  return out;
+}
+function defaultFocus(){ return new Set(state.pantry.filter(p=>prio(p)>1).map(p=>p.id)); }
+function focusSet(){ if(!view.focus) return defaultFocus(); return new Set([...view.focus].filter(id=>state.pantry.some(p=>p.id===id))); }
+
+/* ===== 冷蔵庫・買い物・献立の操作 ===== */
+const pk=p=>p.key+'|'+p.place;
+const sk=s=>'s:'+norm(s.name);
+const mk=m=>m.date+'|'+norm(m.name);
+function addPantry(names, opt){
+  opt=opt||{};
+  let added=0, updated=0;
+  for(const raw of names){
+    let nm=splitNameQty(String(raw).normalize('NFKC').trim()).name.trim();
+    nm=nm.replace(/^[^\p{L}\p{N}]+/u,'').slice(0,40); if(!nm) continue;
+    const key=keyOf(nm), place=opt.place||'冷蔵';
+    const ex=state.pantry.find(p=>p.key===key && p.place===place);
+    const t=today();
+    if(ex){
+      ex.added = opt.bought ? t : ex.added; if(opt.bought) ex.bought=t; if(opt.sale) ex.sale=t; ex.upd=Date.now(); updated++;
+    } else {
+      state.pantry.push({id:uid(), name:nm, key, place, added:t, bought:opt.bought?t:'', sale:opt.sale?t:'', upd:Date.now()}); added++;
+    }
+  }
+  save(); return {added, updated};
+}
+function removePantry(p){ state.tomb.pantry[pk(p)]=Date.now(); state.pantry=state.pantry.filter(x=>x.id!==p.id); }
+function addShop(names, from){
+  let n=0;
+  for(const raw of names){
+    const name=String(raw).trim().slice(0,60); if(!name) continue;
+    const ex=state.shop.find(s=>sk(s)===sk({name}));
+    if(ex){ if(ex.checked){ ex.checked=false; ex.upd=Date.now(); n++; } continue; }
+    state.shop.push({id:uid(), name, checked:false, from:str(from,200), upd:Date.now()}); n++;
+  }
+  save(); return n;
+}
+function removeShop(s){ state.tomb.shop[sk(s)]=Date.now(); state.shop=state.shop.filter(x=>x.id!==s.id); }
+function removeMenu(m){ state.tomb.menu[mk(m)]=Date.now(); state.menu=state.menu.filter(x=>x.id!==m.id); }
+function removeRecipe(r){ state.tomb.recipe[r.id]=Date.now(); state.recipes=state.recipes.filter(x=>x.id!==r.id); }
+
+/* ===== 画面 ===== */
+const TABS=[['suggest','🍽️','提案'],['pantry','🧊','冷蔵庫'],['recipes','📖','レシピ'],['shop','🛒','買い物'],['settings','⚙️','設定']];
+const $app=document.getElementById('app'), $nav=document.getElementById('nav');
+function renderNav(){
+  const shopN=state.shop.filter(s=>!s.checked).length;
+  $nav.replaceChildren(...TABS.map(([id,ic,lb])=>h('button',{class:'nb', 'aria-current':view.tab===id?'page':null, onclick:()=>{ view.tab=id; render(); window.scrollTo(0,0); }},
+    h('span',{class:'i','aria-hidden':'true'},ic), lb, id==='shop'&&shopN ? h('span',{class:'dot'},shopN) : null)));
+}
+function render(){
+  renderNav();
+  const body = view.tab==='suggest'?renderSuggest() : view.tab==='pantry'?renderPantry() : view.tab==='recipes'?renderRecipes() : view.tab==='shop'?renderShop() : renderSettings();
+  $app.replaceChildren(body, renderFooter());
+}
+function renderFooter(){
+  const f=h('footer',{}, `きょうの献立ナビ v${VERSION}　外部通信なし・データはこの端末のみ`);
+  if(PROMO.url && /^https:\/\//.test(PROMO.url)) f.append('　', h('a',{href:PROMO.url, target:'_blank', rel:'noopener noreferrer'}, PROMO.label));
+  return f;
+}
+function chip(label, pressed, onclick, cls, small){
+  return h('button',{class:'chip'+(cls?' '+cls:''), 'aria-pressed':String(!!pressed), onclick}, label, small?h('small',{},small):null);
+}
+function seg(options, value, onpick){
+  return h('div',{class:'seg'}, options.map(([v,l])=>h('button',{'aria-pressed':String(v===value), onclick:()=>onpick(v)}, l)));
+}
+
+/* ----- 提案 ----- */
+function renderSuggest(){
+  const f=document.createDocumentFragment();
+  const t=today();
+  const tm=state.menu.filter(m=>m.date===t);
+  if(tm.length){
+    f.append(h('section',{class:'card'}, h('h2',{},'きょうの献立'),
+      h('ul',{class:'list'}, tm.map(m=>h('li',{class:'li'},
+        h('span',{style:'flex:1'}, '✅ ', m.name),
+        m.url ? linkTo(m.url,'レシピ') : null,
+        h('button',{class:'btn ghost small', 'aria-label':`${m.name}を献立から外す`, onclick:()=>{ removeMenu(m); save(); render(); }},'✕'))))));
+  }
+  if(!state.recipes.length){ f.append(emptyRecipes()); return f; }
+
+  const cond=h('section',{class:'card'});
+  cond.append(h('div',{class:'lbl', style:'margin-top:0'},'きょうの気分'),
+    h('div',{class:'chips scroll'}, MOODS.map(x=>chip(x, view.moods.includes(x), ()=>{ view.moods=view.moods.includes(x)?view.moods.filter(y=>y!==x):[...view.moods,x]; view.showN=12; render(); }))));
+  const fsum=[view.cat||'すべての区分', view.genres.length?view.genres.join('・'):'', view.time?`${view.time}分以内`:'', view.maxMiss===9?'足りなくてもOK':view.maxMiss===0?'すぐ作れる物だけ':`足りない${view.maxMiss}品まで`].filter(Boolean).join('・');
+  const det=h('details',{class:'filt', open:view.filtOpen, ontoggle:e=>{ view.filtOpen=e.target.open; }}, h('summary',{}, '絞り込み：', h('span',{class:'muted'}, fsum)));
+  cond.append(det);
+  det.append(h('div',{class:'lbl'},'区分'), seg([['','すべて'],...CATS.map(c=>[c,c])], view.cat, v=>{ view.cat=v; view.showN=12; render(); }));
+  const genres=[...new Set(state.recipes.map(r=>r.genre||'未設定'))].sort((a,b)=>(GENRES.indexOf(a)+1||9)-(GENRES.indexOf(b)+1||9));
+  if(genres.length>1) det.append(h('div',{class:'lbl'},'ジャンル'), h('div',{class:'chips'}, genres.map(g=>chip(g, view.genres.includes(g), ()=>{ view.genres=view.genres.includes(g)?view.genres.filter(y=>y!==g):[...view.genres,g]; render(); }))));
+  det.append(h('div',{class:'row', style:'margin-top:10px'},
+    h('label',{class:'row', style:'gap:4px'}, h('span',{class:'muted', style:'font-size:13px'},'時間'),
+      h('select',{onchange:e=>{ view.time=e.target.value; render(); }}, [['','こだわらない'],['15','15分以内'],['20','20分以内'],['30','30分以内']].map(([v,l])=>h('option',{value:v, selected:view.time===v},l)))),
+    h('label',{class:'row', style:'gap:4px'}, h('span',{class:'muted', style:'font-size:13px'},'足りない材料'),
+      h('select',{onchange:e=>{ view.maxMiss=+e.target.value; render(); }}, [[0,'なし（すぐ作れる）'],[1,'1品まで'],[2,'2品まで'],[9,'気にしない']].map(([v,l])=>h('option',{value:v, selected:view.maxMiss===v},l))))));
+  f.append(cond);
+
+  const pc=h('section',{class:'card'});
+  if(!state.pantry.length){
+    pc.append(h('h2',{},'使いたい食材'), h('p',{class:'hint'},'冷蔵庫に食材を入れると、それを使うレシピが上に来ます。'),
+      h('button',{class:'btn primary', onclick:()=>{ view.tab='pantry'; render(); }},'🧊 冷蔵庫に食材を入れる'));
+  } else {
+    const fs=focusSet();
+    const list=[...state.pantry].sort((a,b)=>prio(b)-prio(a) || a.name.localeCompare(b.name,'ja'));
+    pc.append(h('h2',{},'使いたい食材 ', h('span',{class:'muted', style:'font-weight:400;font-size:12px'},'特売・今日買った・早めには自動で選ばれます')),
+      h('div',{class:'chips'}, list.map(p=>{ const mark=pantryMarks(p)[0]; return chip(p.name, fs.has(p.id), ()=>{ const s=focusSet(); s.has(p.id)?s.delete(p.id):s.add(p.id); view.focus=s; render(); }, mark?mark[1]:'', mark?mark[0]:''); })));
+  }
+  f.append(pc);
+
+  const ranked=rankRecipes();
+  const shown=ranked.slice(0,view.showN);
+  f.append(h('div',{class:'row', style:'justify-content:space-between;margin-top:14px'},
+    h('strong',{}, `候補 ${ranked.length}件`, h('span',{class:'muted', style:'font-weight:400;font-size:13px'}, `（全${state.recipes.length}件から）`)),
+    h('button',{class:'btn small', onclick:()=>openConsult(ranked)},'🤖 AIに献立を相談')));
+  if(!ranked.length) f.append(h('div',{class:'card empty'}, h('p',{},'条件に合うレシピがありません。「足りない材料」を増やすか、気分の選択を減らしてみてください。')));
+  f.append(h('div',{class:'results'}, shown.map(x=>recipeCard(x))));
+  if(ranked.length>view.showN) f.append(h('div',{style:'text-align:center;margin-top:12px'}, h('button',{class:'btn', onclick:()=>{ view.showN+=12; render(); }},`もっと見る（あと${ranked.length-view.showN}件）`)));
+  return f;
+}
+function statusBadge(x){
+  if(x.noIng) return h('span',{class:'badge b-mute'},'材料未登録');
+  const n=x.m.miss.length;
+  if(n===0) return h('span',{class:'badge b-ok'}, x.m.sub.length?'代用で作れる':'すぐ作れる');
+  return h('span',{class:'badge b-warn'}, `あと${n}品`);
+}
+function recipeCard(x){
+  const {r,m}=x;
+  const fs=focusSet();
+  const meta=[catOf(r), r.genre, r.time?`${r.time}分`:'', r.score?'★'.repeat(r.score):'', r.last?`${daysSince(r.last)===0?'今日':daysSince(r.last)+'日前'}に作った`:''].filter(Boolean).join(' ・ ');
+  const card=h('article',{class:'rc'},
+    h('div',{class:'nm'}, h('button',{onclick:()=>openRecipe(r)}, r.name), statusBadge(x)));
+  if(m.have.length||m.sub.length) card.append(h('div',{class:'ln'}, '使う：',
+    m.have.map((y,i)=>[i?'・':'', h('span',{class:fs.has(y.p.id)?'use':''}, y.p.name)]),
+    m.sub.map((y,i)=>[(i||m.have.length)?'・':'', h('span',{}, `${y.p.name}（${displayOf(y.it.key,y.it.name)}の代わり）`)])));
+  if(m.miss.length) card.append(h('div',{class:'ln'}, '足りない：', h('span',{class:'miss'}, m.miss.map(y=>displayOf(y.it.key,y.it.name)).join('・'))));
+  if(x.noIng) card.append(h('div',{class:'ln'}, 'レシピ帳で材料を入れると、冷蔵庫と突き合わせできます'));
+  if(meta) card.append(h('div',{class:'ln'}, meta));
+  card.append(h('div',{class:'act'},
+    h('button',{class:'btn small primary', onclick:()=>openDecide(r,m)},'これに決めた'),
+    r.url ? linkTo(r.url,'レシピ ↗') : null,
+    m.miss.length ? h('button',{class:'btn small', onclick:()=>{ const n=addShop(m.miss.map(y=>displayOf(y.it.key,y.it.name)), r.name); renderNav(); toast(n?`${n}品を買い物リストに入れました`:'すでに買い物リストにあります'); }},'🛒 足りない物') : null));
+  return card;
+}
+function openDecide(r, m){
+  const used=[...m.have, ...m.sub].map(y=>y.p).filter((p,i,a)=>a.indexOf(p)===i);
+  const checks=used.map(p=>({p, el:h('input',{type:'checkbox'})}));
+  const toShop=h('input',{type:'checkbox', checked:m.miss.length>0});
+  const d=dialog(`「${r.name}」に決定`,
+    h('p',{class:'hint'},'今日の献立に入れて、「最後に作った日」を今日にします。'),
+    used.length ? [h('div',{class:'lbl'},'使い切った食材があれば、冷蔵庫から消します'),
+      h('div',{}, checks.map(c=>h('label',{class:'row', style:'padding:4px 0'}, c.el, c.p.name, h('span',{class:'muted', style:'font-size:12px'}, `（${c.p.place}）`))))] : null,
+    m.miss.length ? h('label',{class:'row', style:'margin-top:10px'}, toShop, `足りない材料（${m.miss.map(y=>displayOf(y.it.key,y.it.name)).join('・')}）を買い物リストへ`) : null,
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn', onclick:()=>d.close()},'キャンセル'),
+      h('button',{class:'btn primary', onclick:()=>{
+        const t=today();
+        r.last=t; r.upd=Date.now();
+        if(!state.menu.some(x=>x.date===t && x.name===r.name)) state.menu.push({id:uid(), date:t, rid:r.id, name:r.name, url:r.url, upd:Date.now()});
+        let rm=0; for(const c of checks) if(c.el.checked){ removePantry(c.p); rm++; }
+        if(m.miss.length && toShop.checked) addShop(m.miss.map(y=>displayOf(y.it.key,y.it.name)), r.name);
+        if(view.focus) view.focus=focusSet();
+        save(); d.close(); render(); window.scrollTo(0,0);
+        toast(`きょうの献立に入れました${rm?`（冷蔵庫から${rm}品を消しました）`:''}`);
+      }},'決定')));
+}
+
+/* ----- 冷蔵庫 ----- */
+function frequentIngredients(limit){
+  const cnt=new Map(), nm=new Map();
+  for(const r of state.recipes) if(!isTip(r)) for(const it of parseIngredients(r.ing)){
+    if(classify(it)!=='need' || kindOf(it.key)==='sauce') continue;
+    cnt.set(it.key,(cnt.get(it.key)||0)+1); if(!nm.has(it.key)) nm.set(it.key, displayOf(it.key,it.name));
+  }
+  const have=new Set(state.pantry.map(p=>p.key));
+  return [...cnt.entries()].filter(([k])=>!have.has(k)).sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([k])=>nm.get(k));
+}
+function renderPantry(){
+  const f=document.createDocumentFragment();
+  const inp=h('input',{type:'text', class:'grow', placeholder:'豚こま、キャベツ、卵', 'aria-label':'追加する食材（、やスペースで区切って複数OK）', enterkeyhint:'done',
+    onkeydown:e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); doAdd(); } }});
+  const doAdd=()=>{
+    const names=inp.value.split(/[、,，\n]+|\s+/).map(x=>x.trim()).filter(Boolean);
+    if(!names.length){ toast('食材の名前を入れてください'); return; }
+    const r=addPantry(names,{bought:view.addBought, sale:view.addSale, place:view.addPlace});
+    view.focus=null; render(); toast(`${r.added}品を追加${r.updated?`・${r.updated}品を更新`:''}しました`);
+    const n=document.querySelector('#app input[type=text]'); if(n) n.focus();
+  };
+  f.append(h('section',{class:'card'},
+    h('h2',{},'食材を入れる'),
+    h('div',{class:'row'}, inp, h('button',{class:'btn primary', onclick:doAdd},'追加')),
+    h('div',{class:'row', style:'margin-top:8px'},
+      chip('🛍️ 今日買った', view.addBought, ()=>{ view.addBought=!view.addBought; render(); }),
+      chip('🏷️ 特売', view.addSale, ()=>{ view.addSale=!view.addSale; render(); }),
+      seg(PLACES.map(p=>[p,p]), view.addPlace, v=>{ view.addPlace=v; render(); })),
+    (()=>{ const fr=frequentIngredients(18); return fr.length ? [h('div',{class:'lbl'},'レシピによく出る食材（タップで追加）'),
+      h('div',{class:'chips'}, fr.map(n=>chip(n,false,()=>{ addPantry([n],{bought:view.addBought, sale:view.addSale, place:view.addPlace}); view.focus=null; render(); toast(`${n}を追加しました`); })))] : null; })()));
+
+  if(!state.pantry.length){
+    f.append(h('div',{class:'card empty'}, h('p',{},'まだ食材がありません。上の欄に入れるか、よく出る食材をタップしてください。')));
+    return f;
+  }
+  for(const place of PLACES){
+    const list=state.pantry.filter(p=>p.place===place).sort((a,b)=>prio(b)-prio(a) || daysSince(b.added)-daysSince(a.added) || a.name.localeCompare(b.name,'ja'));
+    if(!list.length) continue;
+    f.append(h('section',{class:'card'}, h('h2',{}, `${place==='冷蔵'?'🧊':place==='冷凍'?'❄️':'🧺'} ${place}`, h('span',{class:'muted', style:'font-weight:400;font-size:13px'},`　${list.length}品`)),
+      h('ul',{class:'list'}, list.map(p=>pantryRow(p)))));
+  }
+  f.append(h('section',{class:'card'}, h('h2',{},'夫婦で共有'),
+    h('p',{class:'hint'},'冷蔵庫・買い物リスト・きょうの献立をリンクにして、LINEなどで送れます。相手がリンクを開くと、相手の端末の内容と合わさります。'),
+    h('button',{class:'btn primary', onclick:shareLink},'🔗 共有リンクを送る')));
+  return f;
+}
+function pantryRow(p){
+  const d=daysSince(p.added);
+  const marks=pantryMarks(p);
+  return h('li',{class:'li'},
+    h('button',{class:'nmb', onclick:()=>openPantryEdit(p)}, p.name,
+      h('span',{class:'s wrap'}, marks.filter(([,c])=>c!=='sale').map(([l,c])=>h('span',{class:'badge '+(c==='soon'?'b-warn':'b-ok'), style:'margin-right:4px'}, l)), d===0?(boughtToday(p)?'':'今日入れた'):`${d}日目`, p.bought&&!boughtToday(p)?`（${md(p.bought)}購入）`:'')),
+    h('button',{class:'chip', style:'padding:4px 9px;font-size:12px', 'aria-pressed':String(!!saleActive(p)), onclick:()=>{ p.sale=saleActive(p)?'':today(); p.upd=Date.now(); save(); render(); }},'特売'),
+    h('select',{'aria-label':`${p.name}の保存場所`, onchange:e=>{ state.tomb.pantry[pk(p)]=Date.now(); p.place=e.target.value; p.upd=Date.now()+1; save(); render(); }}, PLACES.map(x=>h('option',{value:x, selected:x===p.place},x))),
+    h('button',{class:'btn small', title:'使い切った', 'aria-label':`${p.name}を使い切った`, onclick:()=>{ removePantry(p); save(); render(); toast(`${p.name}を消しました`); }},'使い切り'));
+}
+function openPantryEdit(p){
+  const name=h('input',{type:'text', value:p.name, maxlength:'40'});
+  const added=h('input',{type:'date', value:p.added});
+  const place=h('select',{}, PLACES.map(x=>h('option',{value:x, selected:x===p.place},x)));
+  const sale=h('input',{type:'checkbox', checked:saleActive(p)});
+  const e=entryOf(keyOf(name.value));
+  const d=dialog('食材を編集',
+    h('label',{class:'field'}, h('span',{},'名前'), name),
+    h('p',{class:'hint'}, e ? `「${e.name}」として判定します` : '辞書にない食材です（同じ名前を含むレシピと突き合わせます）'),
+    h('div',{class:'grid2'}, h('label',{class:'field'}, h('span',{},'入れた日'), added), h('label',{class:'field'}, h('span',{},'保存場所'), place)),
+    h('label',{class:'row'}, sale, '特売品（3日間、優先して使います）'),
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn danger left', onclick:()=>{ removePantry(p); save(); d.close(); render(); }},'消す'),
+      h('button',{class:'btn', onclick:()=>d.close()},'キャンセル'),
+      h('button',{class:'btn primary', onclick:()=>{
+        const nm=name.value.trim().slice(0,40); if(!nm){ toast('名前を入れてください'); return; }
+        state.tomb.pantry[pk(p)]=Date.now();
+        p.name=nm; p.key=keyOf(nm); p.place=place.value; p.added=isYmd(added.value)?added.value:p.added;
+        p.sale=sale.checked?(saleActive(p)?p.sale:today()):''; p.upd=Date.now()+1;
+        save(); d.close(); render();
+      }},'保存')));
+}
+
+/* ----- レシピ帳 ----- */
+function emptyRecipes(){
+  return h('section',{class:'card empty'},
+    h('h2',{},'まずはレシピを取り込みましょう'),
+    h('p',{},'Notionのデータベース、ブラウザのブックマーク、手入力から登録できます。'),
+    h('div',{class:'row', style:'justify-content:center'},
+      h('button',{class:'btn primary', onclick:()=>{ view.tab='settings'; render(); setTimeout(()=>{ const x=document.getElementById('import'); if(x) x.scrollIntoView(); },0); }},'📥 取り込む'),
+      h('button',{class:'btn', onclick:()=>openRecipe(null)},'✍️ 手入力'),
+      h('button',{class:'btn', onclick:loadSample},'サンプルで試す')));
+}
+function renderRecipes(){
+  const f=document.createDocumentFragment();
+  if(!state.recipes.length){ f.append(emptyRecipes()); return f; }
+  const noIng=state.recipes.filter(r=>!isTip(r) && !parseIngredients(r.ing).length).length;
+  const noTag=state.recipes.filter(r=>!isTip(r) && (!r.tags.length || !r.genre || !r.cat)).length;
+  if(noIng || noTag) f.append(h('div',{class:'notice'},
+    [noTag?`タグ・ジャンル・区分が未設定のレシピが ${noTag}件`:'', noIng?`材料が未登録のレシピが ${noIng}件`:''].filter(Boolean).join('、'), 'あります。',
+    h('button',{class:'btn small', style:'margin-left:6px', onclick:()=>openAi(noIng && !noTag?'ing':'tag')},'🤖 AIでまとめて整理')));
+  const q=h('input',{type:'search', class:'grow', placeholder:'名前・材料で検索', value:view.rq, 'aria-label':'レシピを検索',
+    oninput:e=>{ view.rq=e.target.value; view.rShowN=80; renderList(); }});
+  f.append(h('div',{class:'row', style:'margin-top:12px'}, q, h('button',{class:'btn primary', onclick:()=>openRecipe(null)},'＋ 追加')));
+  f.append(h('div',{class:'row', style:'margin-top:8px'},
+    seg([['all','すべて'],['noing','材料なし'],['notag','タグなし'],['fav','★4以上'],['tips','コツ']], view.rfilter, v=>{ view.rfilter=v; view.rShowN=80; render(); }),
+    h('select',{'aria-label':'並び順', onchange:e=>{ view.rsort=e.target.value; renderList(); }},
+      [['name','名前順'],['recent','最近作った順'],['old','しばらく作っていない順'],['score','スコア順'],['added','追加が新しい順']].map(([v,l])=>h('option',{value:v, selected:view.rsort===v},l)))));
+  const box=h('section',{class:'card', id:'rlist'});
+  f.append(box);
+  const renderList=()=>{
+    const words=norm(view.rq).length ? view.rq.trim().split(/\s+/).map(norm).filter(Boolean) : [];
+    let list=state.recipes.filter(r=>{
+      if(view.rfilter==='noing' && (isTip(r) || parseIngredients(r.ing).length)) return false;
+      if(view.rfilter==='notag' && (isTip(r) || (r.tags.length && r.genre && r.cat))) return false;
+      if(view.rfilter==='tips' && !isTip(r)) return false;
+      if(view.rfilter==='fav' && (r.score||0)<4) return false;
+      if(words.length){ const t=norm(r.name+' '+r.ing+' '+r.memo+' '+r.genre+' '+r.tags.join(' ')); return words.every(w=>t.includes(w)); }
+      return true;
+    });
+    const by={name:(a,b)=>a.name.localeCompare(b.name,'ja'), recent:(a,b)=>(b.last||'').localeCompare(a.last||''), old:(a,b)=>(a.last||'0').localeCompare(b.last||'0'),
+      score:(a,b)=>(b.score||0)-(a.score||0), added:(a,b)=>b.upd-a.upd}[view.rsort];
+    list.sort((a,b)=>by(a,b)||a.name.localeCompare(b.name,'ja'));
+    box.replaceChildren(...[h('h2',{}, `${list.length}件`),
+      list.length ? h('ul',{class:'list'}, list.slice(0,view.rShowN).map(r=>{
+        const n=parseIngredients(r.ing).length;
+        return h('li',{class:'li'}, h('button',{class:'nmb', onclick:()=>openRecipe(r)}, r.name,
+          h('span',{class:'s'}, [catOf(r)+(r.cat?'':'（自動）'), r.genre, r.time?r.time+'分':'', r.score?'★'.repeat(r.score):'', r.tags.join('・'), isTip(r)?'':(n?`材料${n}品`:'材料なし'), r.last?`${md(r.last)}に作った`:''].filter(Boolean).join(' ・ '))),
+          r.url ? linkTo(r.url,'↗','btn small ghost') : null);
+      })) : h('p',{class:'hint'},'見つかりませんでした。'),
+      list.length>view.rShowN ? h('div',{style:'text-align:center;margin-top:8px'}, h('button',{class:'btn', onclick:()=>{ view.rShowN+=80; renderList(); }},'もっと見る')) : null].filter(Boolean));
+  };
+  renderList();
+  return f;
+}
+function openRecipe(r){
+  const isNew=!r;
+  r=r||{id:uid(), name:'', url:'', genre:'', cat:'', tags:[], time:null, score:0, ing:'', memo:'', last:'', src:'manual', upd:Date.now()};
+  const name=h('input',{type:'text', value:r.name, maxlength:'200', placeholder:'豚の生姜焼き'});
+  const url=h('input',{type:'url', value:r.url, placeholder:'https://…（なくてもOK）', style:'flex:1;width:100%', 'aria-label':'URL'});
+  const genre=h('select',{}, h('option',{value:''},'未設定'), [...new Set([...GENRES, r.genre].filter(Boolean))].map(g=>h('option',{value:g, selected:g===r.genre},g)));
+  const cat=h('select',{}, h('option',{value:''},`自動（${guessCat(r.name||'')}）`), CATS.map(c=>h('option',{value:c, selected:c===r.cat},c)), h('option',{value:TIP_CAT, selected:r.cat===TIP_CAT},'コツ・基本（提案に出さない）'));
+  const time=h('input',{type:'number', inputmode:'numeric', min:'1', max:'999', value:r.time||'', placeholder:'分'});
+  const score=h('select',{}, h('option',{value:'0'},'未評価'), [1,2,3,4,5].map(n=>h('option',{value:n, selected:n===r.score},'★'.repeat(n))));
+  let tags=[...r.tags];
+  const tagBox=h('div',{class:'chips'});
+  const drawTags=()=>tagBox.replaceChildren(...MOODS.map(t=>chip(t, tags.includes(t), ()=>{ tags=tags.includes(t)?tags.filter(x=>x!==t):[...tags,t]; drawTags(); })));
+  drawTags();
+  const ing=h('textarea',{rows:'7', placeholder:'材料を1行に1つずつ。レシピサイトの材料欄をそのままコピーして貼り付けてもOKです。\n豚ロース 300g\n玉ねぎ 1/2個\nしょうゆ 大さじ2'}, );
+  ing.value=r.ing;
+  const memo=h('textarea',{rows:'2', placeholder:'子どもに好評、ご飯が進む など'}); memo.value=r.memo;
+  const last=h('input',{type:'date', value:r.last});
+  const preview=h('div',{class:'ing'});
+  const drawPreview=()=>{
+    const ctx=pantryCtx();
+    const m=matchRecipe({ing:ing.value}, ctx);
+    const st=new Map(); m.have.forEach(x=>st.set(x.it,'have')); m.sub.forEach(x=>st.set(x.it,'sub')); m.miss.forEach(x=>st.set(x.it,'miss'));
+    m.staple.forEach(x=>st.set(x,'st')); m.opt.forEach(x=>st.set(x.it, x.p?'have':'st'));
+    preview.replaceChildren(...(m.items.length ? m.items.map(it=>h('span',{class:st.get(it)||'miss', title:it.qty}, displayOf(it.key,it.name), st.get(it)==='st'?'':'')) : [h('span',{class:'st'},'材料を入れると、ここに読み取った食材が出ます')]));
+  };
+  ing.addEventListener('input', drawPreview); drawPreview();
+  name.addEventListener('input',()=>{ cat.options[0].textContent=`自動（${guessCat(name.value)}）`; });
+  const d=dialog(isNew?'レシピを追加':'レシピ',
+    h('label',{class:'field'}, h('span',{},'名前'), name),
+    h('div',{class:'field'}, h('span',{},'URL'), h('div',{class:'row', style:'flex-wrap:nowrap'}, url, r.url?linkTo(r.url,'開く ↗'):null)),
+    h('label',{class:'field'}, h('span',{},'材料'), ing),
+    h('div',{class:'field'}, h('span',{},'読み取った食材（緑＝冷蔵庫にある／黄＝代用できる／点線＝調味料・お好みで）'), preview),
+    h('div',{class:'grid2'},
+      h('label',{class:'field'}, h('span',{},'区分'), cat),
+      h('label',{class:'field'}, h('span',{},'ジャンル'), genre),
+      h('label',{class:'field'}, h('span',{},'調理時間（分）'), time),
+      h('label',{class:'field'}, h('span',{},'スコア'), score)),
+    h('div',{class:'field'}, h('span',{},'気分タグ'), tagBox),
+    h('label',{class:'field'}, h('span',{},'メモ'), memo),
+    h('label',{class:'field'}, h('span',{},'最後に作った日'), last),
+    h('div',{class:'dlgbtns'},
+      isNew ? null : h('button',{class:'btn danger left', onclick:()=>{ if(!confirm(`「${r.name}」を削除しますか？`)) return; removeRecipe(r); save(); d.close(); render(); toast('削除しました'); }},'削除'),
+      h('button',{class:'btn', onclick:()=>d.close()},'キャンセル'),
+      h('button',{class:'btn primary', onclick:()=>{
+        const nm=name.value.trim(); if(!nm){ toast('名前を入れてください'); name.focus(); return; }
+        if(url.value.trim() && !cleanUrl(url.value)){ toast('URLは http:// か https:// で始まるものを入れてください'); return; }
+        Object.assign(r,{name:nm.slice(0,200), url:cleanUrl(url.value)||'', genre:genre.value, cat:cat.value, tags, time:num(time.value,1,999),
+          score:+score.value||0, ing:ing.value.slice(0,6000), memo:memo.value.slice(0,2000), last:isYmd(last.value)?last.value:'', upd:Date.now()});
+        if(isNew) state.recipes.push(r);
+        save(); d.close(); render(); toast(isNew?'追加しました':'保存しました');
+      }},'保存')));
+  if(isNew) setTimeout(()=>name.focus(),50);
+}
+
+/* ----- 買い物 ----- */
+function renderShop(){
+  const f=document.createDocumentFragment();
+  const inp=h('input',{type:'text', class:'grow', placeholder:'牛乳、食パン', 'aria-label':'買う物（、で区切って複数OK）', enterkeyhint:'done',
+    onkeydown:e=>{ if(e.key==='Enter' && !e.isComposing){ e.preventDefault(); add(); } }});
+  const add=()=>{ const n=addShop(inp.value.split(/[、,，\n]+/).map(x=>x.trim()).filter(Boolean),''); render(); if(n) toast(`${n}品を追加しました`); const x=document.querySelector('#app input[type=text]'); if(x) x.focus(); };
+  f.append(h('section',{class:'card'}, h('h2',{},'買い物リスト'),
+    h('div',{class:'row'}, inp, h('button',{class:'btn primary', onclick:add},'追加'))));
+  if(!state.shop.length){
+    f.append(h('div',{class:'card empty'}, h('p',{},'買う物はありません。提案画面の「足りない物を買い物へ」からも追加できます。')));
+    return f;
+  }
+  const list=[...state.shop].sort((a,b)=>a.checked-b.checked);
+  f.append(h('section',{class:'card'},
+    h('ul',{class:'list'}, list.map(s=>h('li',{class:'li'+(s.checked?' done':'')},
+      h('input',{type:'checkbox', checked:s.checked, 'aria-label':`${s.name}を買った`, onchange:e=>{ s.checked=e.target.checked; s.upd=Date.now(); save(); render(); }}),
+      h('button',{class:'nmb', onclick:()=>{ s.checked=!s.checked; s.upd=Date.now(); save(); render(); }}, s.name, s.from?h('span',{class:'s'}, `${s.from} 用`):null),
+      h('button',{class:'btn ghost small', 'aria-label':`${s.name}を消す`, onclick:()=>{ removeShop(s); save(); render(); }},'✕')))),
+    h('div',{class:'row', style:'margin-top:12px'},
+      h('button',{class:'btn primary', onclick:()=>{
+        const done=state.shop.filter(s=>s.checked); if(!done.length){ toast('買った物にチェックを入れてください'); return; }
+        addPantry(done.map(s=>s.name),{bought:true, place:'冷蔵'}); done.forEach(removeShop); save(); view.focus=null; render(); toast(`${done.length}品を冷蔵庫に入れました`);
+      }},'✅ チェックした物を冷蔵庫へ'),
+      h('button',{class:'btn', onclick:()=>{ const done=state.shop.filter(s=>s.checked); done.forEach(removeShop); save(); render(); }},'チェックした物を消す'))));
+  f.append(h('section',{class:'card'}, h('h2',{},'送る'),
+    h('div',{class:'row'},
+      h('button',{class:'btn', onclick:shareShopText},'📝 テキストで送る'),
+      h('button',{class:'btn', onclick:shareLink},'🔗 共有リンクを送る')),
+    h('p',{class:'hint', style:'margin-top:8px'},'テキストはLINEなどに貼るだけの一覧です。共有リンクは、相手のアプリの冷蔵庫・買い物リストに取り込めます。')));
+  return f;
+}
+async function shareShopText(){
+  const items=state.shop.filter(s=>!s.checked);
+  if(!items.length){ toast('買う物がありません'); return; }
+  const text=`🛒 買い物リスト（${md(today())}）\n`+items.map(s=>`・${s.name}`).join('\n');
+  if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  copyText(text);
+}
+
+/* ===== 共有リンク（データはURLの#以降に入れるので、どこのサーバーにも送られません） ===== */
+async function deflate(text){
+  if(typeof CompressionStream==='undefined') return null;
+  const s=new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function inflate(bytes){
+  const s=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Response(s).text();
+}
+function b64u(bytes){ let s=''; for(let i=0;i<bytes.length;i+=0x8000) s+=String.fromCharCode(...bytes.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64u(s){ const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function sharePayload(){
+  return {app:'recipe-navi', v:1, from:state.settings.device, t:Date.now(),
+    pantry:state.pantry.map(p=>({n:p.name, p:p.place, a:p.added, b:p.bought, s:p.sale, u:p.upd})),
+    shop:state.shop.map(s=>({n:s.name, c:s.checked?1:0, f:s.from, u:s.upd})),
+    menu:state.menu.filter(m=>daysSince(m.date)<=7).map(m=>({d:m.date, n:m.name, l:m.url, u:m.upd})),
+    tomb:{pantry:state.tomb.pantry, shop:state.tomb.shop, menu:state.tomb.menu}};
+}
+async function shareLink(){
+  const json=JSON.stringify(sharePayload());
+  const z=await deflate(json);
+  const code = z ? 'z'+b64u(z) : 'u'+b64u(new TextEncoder().encode(json));
+  const base=location.href.split('#')[0];
+  const url=`${base}#share=${code}`;
+  if(location.protocol==='file:') alert('このページはパソコン内のファイルとして開かれているため、リンクを相手の端末で開くことはできません。GitHub Pagesなどの公開URLで開いてからお使いください。');
+  const who=state.settings.device?`${state.settings.device}から`:'';
+  const text=`🍳 ${who}冷蔵庫と買い物リストの共有です（${md(today())}）。開くと「きょうの献立ナビ」に取り込めます。`;
+  if(url.length>30000) toast('データが多いためリンクが長くなっています。送れない場合は「設定」のファイル共有を使ってください');
+  if(navigator.share){ try{ await navigator.share({title:'きょうの献立ナビ', text, url}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
+  copyText(text+'\n'+url);
+}
+function mergeList(local, remote, kfn, tLocal, tRemote){
+  const out=new Map(); for(const x of local) out.set(kfn(x), x);
+  for(const r of remote){
+    const k=kfn(r), l=out.get(k);
+    if(l){ if((r.upd||0)>(l.upd||0)) out.set(k,{...r, id:l.id}); }
+    else { const t=tLocal[k]; if(t && t>=(r.upd||0)) continue; out.set(k,{...r, id:r.id||uid()}); }
+  }
+  for(const [k,x] of [...out]){ const t=tRemote[k]; if(t && t>(x.upd||0)) out.delete(k); }
+  for(const [k,v] of Object.entries(tRemote)) if(!tLocal[k] || tLocal[k]<v) tLocal[k]=v;
+  return [...out.values()];
+}
+async function receiveShare(code){
+  let data;
+  try{
+    const txt = code[0]==='z' ? await inflate(unb64u(code.slice(1))) : new TextDecoder().decode(unb64u(code.slice(1)));
+    data=JSON.parse(txt);
+    if(!data || data.app!=='recipe-navi') throw new Error('bad');
+  }catch(e){ toast('共有リンクを読み取れませんでした。リンクが途中で切れていないか確認してください'); return; }
+  const pantry=(Array.isArray(data.pantry)?data.pantry:[]).slice(0,1000).map(x=>cleanPantry({name:x.n, place:x.p, added:x.a, bought:x.b, sale:x.s, upd:x.u})).filter(Boolean);
+  const shop=(Array.isArray(data.shop)?data.shop:[]).slice(0,1000).map(x=>cleanShop({name:x.n, checked:!!x.c, from:x.f, upd:x.u})).filter(Boolean);
+  const menu=(Array.isArray(data.menu)?data.menu:[]).slice(0,200).map(x=>cleanMenu({date:x.d, name:x.n, url:x.l, upd:x.u})).filter(Boolean);
+  const tomb={pantry:cleanTomb(data.tomb&&data.tomb.pantry), shop:cleanTomb(data.tomb&&data.tomb.shop), menu:cleanTomb(data.tomb&&data.tomb.menu)};
+  const when=num(data.t,0,9e15) ? new Date(data.t) : null;
+  const cP=h('input',{type:'checkbox', checked:true}), cS=h('input',{type:'checkbox', checked:true}), cM=h('input',{type:'checkbox', checked:true});
+  const mode=h('select',{}, h('option',{value:'merge'},'自分の内容と合わせる（おすすめ）'), h('option',{value:'replace'},'相手の内容で置き換える'));
+  const d=dialog('共有データを受け取りました',
+    h('p',{}, `${str(data.from,30)||'相手'}さんから`, when?`（${when.getMonth()+1}/${when.getDate()} ${pad(when.getHours())}:${pad(when.getMinutes())} 時点）`:''),
+    h('label',{class:'row'}, cP, `冷蔵庫 ${pantry.length}品`),
+    h('label',{class:'row'}, cS, `買い物リスト ${shop.length}品`),
+    h('label',{class:'row'}, cM, `献立 ${menu.length}件`),
+    h('label',{class:'field', style:'margin-top:10px'}, h('span',{},'取り込み方'), mode),
+    h('p',{class:'hint'},'「合わせる」は、両方にある物は新しい方を残し、相手が使い切った物はこちらからも消します。'),
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn', onclick:()=>d.close()},'取り込まない'),
+      h('button',{class:'btn primary', onclick:()=>{
+        const rep=mode.value==='replace';
+        if(cP.checked) state.pantry = rep ? pantry : mergeList(state.pantry, pantry, pk, state.tomb.pantry, tomb.pantry);
+        if(cS.checked) state.shop = rep ? shop : mergeList(state.shop, shop, sk, state.tomb.shop, tomb.shop);
+        if(cM.checked){
+          state.menu = rep ? menu : mergeList(state.menu, menu, mk, state.tomb.menu, tomb.menu);
+          // 相手が決めた献立は「最後に作った日」にも反映
+          for(const m of menu){ const r=state.recipes.find(x=>(m.url && x.url===m.url) || norm(x.name)===norm(m.name)); if(r && (!r.last || r.last<m.date)){ r.last=m.date; r.upd=Date.now(); } }
+        }
+        view.focus=null; save(); d.close(); view.tab='pantry'; render(); toast('取り込みました');
+      }},'取り込む')));
+}
+
+/* ===== ファイルの読み込み（CSV・zip） ===== */
+function decodeText(buf){
+  const u=new Uint8Array(buf);
+  try{ return new TextDecoder('utf-8',{fatal:true}).decode(u).replace(/^\uFEFF/,''); }
+  catch(e){ return new TextDecoder('shift_jis').decode(u); }
+}
+function parseCsv(text){
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q=false; } else cell+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell=''; }
+    else if(c==='\n' || c==='\r'){ if(c==='\r' && text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell+=c;
+  }
+  if(cell || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+async function unzip(buf, depth){
+  const dv=new DataView(buf), out=[];
+  let eocd=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+  if(eocd<0) throw new Error('zipではありません');
+  const cnt=dv.getUint16(eocd+10,true); let off=dv.getUint32(eocd+16,true);
+  for(let n=0;n<cnt && n<2000;n++){
+    if(dv.getUint32(off,true)!==0x02014b50) break;
+    const flags=dv.getUint16(off+8,true), method=dv.getUint16(off+10,true), csize=dv.getUint32(off+20,true), usize=dv.getUint32(off+24,true);
+    const nlen=dv.getUint16(off+28,true), elen=dv.getUint16(off+30,true), clen=dv.getUint16(off+32,true), lho=dv.getUint32(off+42,true);
+    const nb=new Uint8Array(buf,off+46,nlen);
+    let name; if(flags&0x800) name=new TextDecoder().decode(nb); else { try{ name=new TextDecoder('utf-8',{fatal:true}).decode(nb); }catch(e){ name=new TextDecoder('shift_jis').decode(nb); } }
+    off+=46+nlen+elen+clen;
+    const lower=name.toLowerCase();
+    if(!(lower.endsWith('.csv') || (lower.endsWith('.zip') && depth<2)) || usize>60*1024*1024) continue;
+    const ln=dv.getUint16(lho+26,true), le=dv.getUint16(lho+28,true);
+    const data=new Uint8Array(buf, lho+30+ln+le, csize);
+    let bytes;
+    if(method===0) bytes=data.slice();
+    else if(method===8) bytes=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else continue;
+    if(lower.endsWith('.zip')) out.push(...await unzip(bytes.buffer, depth+1));
+    else out.push({name, bytes});
+  }
+  return out;
+}
+function rowsToRecipes(rows){
+  if(rows.length<2) return [];
+  const head=rows[0].map(x=>x.replace(/^\uFEFF/,'').trim());
+  const find=re=>head.findIndex(x=>re.test(x));
+  let iName=find(/^(名前|料理名|レシピ名|タイトル|name|title)$/i); if(iName<0) iName=0;
+  const iUrl=find(/url|リンク|link/i), iIng=find(/材料/), iGenre=find(/ジャンル|genre/i), iScore=find(/スコア|評価|score|rating/i),
+    iTime=find(/時間|time/i), iMemo=find(/コメント|メモ|memo|note/i), iCat=find(/^(区分|種類|カテゴリ)$/), iTags=find(/タグ|気分|tag/i), iLast=find(/最後に作った|作った日/);
+  const out=[];
+  for(const r of rows.slice(1)){
+    const g=i=>i>=0 ? String(r[i]||'').trim() : '';
+    const name=g(iName); if(!name) continue;
+    // URL列がないときだけ、ほかの列からURLを探す（Notionのリレーション列に入るNotion自体のURLは除く）
+    let url=g(iUrl);
+    if(iUrl<0){ const m=r.join(' ').match(/https?:\/\/[^\s"',)]+/g); url=(m||[]).find(u=>!/notion\.(so|site|com)/.test(u))||''; }
+    if(/^https?:\/\/(www\.)?notion\.(so|site|com)\//.test(url)) url='';
+    const sc=g(iScore); const score=(sc.match(/★/g)||[]).length || num(sc,0,5) || 0;
+    const tm=g(iTime).match(/\d+/);
+    out.push({name, url:cleanUrl(url)||'', ing:g(iIng), genre:g(iGenre).slice(0,20), score:Math.min(5,score), time:tm?num(tm[0],1,999):null,
+      memo:g(iMemo), cat:ALL_CATS.includes(g(iCat))?g(iCat):'', tags:g(iTags).split(/[、,，\s]+/).filter(t=>MOODS.includes(t)), last:isYmd(g(iLast))?g(iLast):''});
+  }
+  return out;
+}
+function mergeImported(list, src){
+  let add=0, upd=0, same=0;
+  for(const x of list){
+    const ex=state.recipes.find(r=>(x.url && r.url===x.url) || norm(r.name)===norm(x.name));
+    if(ex){
+      let ch=false;
+      for(const k of ['name','url','ing','genre','memo']) if(x[k] && x[k]!==ex[k]){ ex[k]=x[k]; ch=true; }
+      for(const k of ['time','cat','last']) if(x[k] && !ex[k]){ ex[k]=x[k]; ch=true; }
+      if(x.score && x.score!==ex.score){ ex.score=x.score; ch=true; }
+      if(x.tags && x.tags.length && !ex.tags.length){ ex.tags=x.tags; ch=true; }
+      if(ch){ ex.upd=Date.now(); upd++; } else same++;
+    } else {
+      const r=cleanRecipe({...x, id:uid(), src, upd:Date.now()}); if(r){ state.recipes.push(r); add++; }
+    }
+  }
+  save(); return {add, upd, same};
+}
+async function importRecipeFiles(files){
+  const rows=[];
+  for(const f of files){
+    if(f.size>200*1024*1024){ toast(`${f.name} は大きすぎます`); continue; }
+    const lower=f.name.toLowerCase();
+    try{
+      if(lower.endsWith('.zip')){
+        const csvs=await unzip(await f.arrayBuffer(), 0);
+        // Notionは「◯◯.csv」と「◯◯_all.csv」を書き出すので、_all を優先
+        csvs.sort((a,b)=>(/_all\.csv$/i.test(b.name))-(/_all\.csv$/i.test(a.name)));
+        for(const c of csvs){ const rs=rowsToRecipes(parseCsv(decodeText(c.bytes.buffer))); if(rs.length && (rs.some(x=>x.ing) || csvs.length===1)) rows.push(...rs); }
+      } else if(lower.endsWith('.html') || lower.endsWith('.htm')){
+        openBookmarkPick(decodeText(await f.arrayBuffer())); return;
+      } else if(lower.endsWith('.json')){
+        importBackup(f); return;
+      } else {
+        rows.push(...rowsToRecipes(parseCsv(decodeText(await f.arrayBuffer()))));
+      }
+    }catch(e){ toast(`${f.name} を読み込めませんでした`); }
+  }
+  if(!rows.length){ toast('レシピが見つかりませんでした。Notionから書き出したCSVかzipを選んでください'); return; }
+  const r=mergeImported(rows,'notion');
+  render(); toast(`${r.add}件を追加・${r.upd}件を更新しました${r.same?`（${r.same}件は変化なし）`:''}`);
+}
+const RECIPE_SITES=/(cookpad|delishkitchen|kurashiru|nadia|kikkoman\.co\.jp\/homecook|ajinomoto\.co\.jp\/recipe|sirogohan|mizkan\.co\.jp|recipe\.rakuten|erecipe|lettuceclub|orangepage|kyounoryouri|macaro-ni|tenukitchen|pal-system\.co\.jp\/recipe|greenbeans\.com\/recipes|nichireifoods|kewpie\.co\.jp\/recipes|sbfoods|housefoods\.jp\/recipe|yamasa\.com|recipe|レシピ)/i;
+function openBookmarkPick(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');   // 表示も実行もされない
+  const items=[];
+  for(const a of doc.querySelectorAll('a[href]')){
+    const url=cleanUrl(a.getAttribute('href')); if(!url) continue;
+    const path=[]; let dl=a.closest('dl');
+    while(dl){ const dt=dl.parentElement && dl.parentElement.tagName==='DT' ? dl.parentElement : null; const h3=dt ? dt.querySelector(':scope > h3') : (dl.previousElementSibling && dl.previousElementSibling.tagName==='H3' ? dl.previousElementSibling : null); if(h3) path.unshift(h3.textContent.trim()); dl=(dt||dl).parentElement ? (dt||dl).parentElement.closest('dl') : null; }
+    items.push({url, title:a.textContent.trim().slice(0,200)||hostOf(url), folder:path.slice(-2).join(' › ')||'（フォルダなし）', site:RECIPE_SITES.test(url)});
+  }
+  if(!items.length){ toast('ブックマークが見つかりませんでした'); return; }
+  const folders=[...new Set(items.map(i=>i.folder))];
+  const pre=f=>/レシピ|料理|献立|ご?はん|おかず|recipe|cook/i.test(f);
+  const checks=folders.map(f=>({f, el:h('input',{type:'checkbox', checked:pre(f)})}));
+  const onlySite=h('input',{type:'checkbox', checked:!folders.some(pre)});
+  const cnt=h('strong',{});
+  const pick=()=>{ const sel=new Set(checks.filter(c=>c.el.checked).map(c=>c.f)); return items.filter(i=>(sel.has(i.folder)) && (!onlySite.checked || i.site)); };
+  const upd=()=>{ cnt.textContent=`${pick().length}件を取り込みます`; };
+  const all=h('input',{type:'checkbox', onchange:e=>{ checks.forEach(c=>c.el.checked=e.target.checked); upd(); }});
+  checks.forEach(c=>c.el.addEventListener('change',upd)); onlySite.addEventListener('change',upd);
+  const d=dialog('ブックマークから取り込む',
+    h('p',{class:'hint'},'取り込むフォルダを選んでください。材料は入っていないので、あとで「AIでまとめて整理」かレシピの編集で入れられます。'),
+    h('label',{class:'row'}, onlySite, 'レシピサイトのURLだけにする'),
+    h('label',{class:'row', style:'margin-top:6px'}, all, h('span',{class:'muted'},'すべて選ぶ')),
+    h('div',{style:'max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0'},
+      checks.map(c=>h('label',{class:'row', style:'padding:4px 0'}, c.el, c.f, h('span',{class:'muted', style:'font-size:12px'}, `${items.filter(i=>i.folder===c.f).length}件`)))),
+    cnt,
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn', onclick:()=>d.close()},'キャンセル'),
+      h('button',{class:'btn primary', onclick:()=>{
+        const list=pick(); if(!list.length){ toast('取り込むブックマークがありません'); return; }
+        const r=mergeImported(list.map(i=>({name:i.title, url:i.url})),'bookmark');
+        d.close(); render(); toast(`${r.add}件を追加しました${r.same?`（${r.same}件は登録済み）`:''}`);
+      }},'取り込む')));
+  upd();
+}
+
+/* ===== AIでまとめて整理（指示文をコピー → AIに貼る → 回答を貼り戻す） ===== */
+function aiTargets(kind){
+  return state.recipes.filter(r=>!isTip(r)) .filter(r=>kind==='ing' ? (!parseIngredients(r.ing).length && r.url) : (!r.tags.length || !r.genre || !r.cat || !r.time) && parseIngredients(r.ing).length);
+}
+function buildAiPrompt(kind, list){
+  const fmt = kind==='ing'
+    ? '[{"id":"r1abc","ingredients":"豚こま切れ肉 200g\\nキャベツ 1/4個\\nしょうゆ 大さじ1","time":20,"genre":"和食","cat":"主菜","tags":["がっつり"]}]'
+    : '[{"id":"r1abc","genre":"和食","cat":"主菜","tags":["がっつり","時短"],"time":20}]';
+  const lines=list.map(r=>{
+    if(kind==='ing') return `- id: ${r.id} ／ 名前: ${r.name} ／ URL: ${r.url}`;
+    const main=parseIngredients(r.ing).filter(it=>classify(it)==='need').map(it=>displayOf(it.key,it.name)).slice(0,8).join('、');
+    return `- id: ${r.id} ／ 名前: ${r.name} ／ 主な材料: ${main||'（なし）'}${r.time?` ／ 調理時間: ${r.time}分`:''}`;
+  });
+  return [
+    kind==='ing'
+      ? 'あなたは家庭料理にくわしいアシスタントです。次のレシピページを開き、材料と分量を書き出してください。あわせてジャンル・区分・気分タグ・調理時間も付けてください。\n（ウェブページを開けるAIでお使いください）'
+      : 'あなたは家庭料理にくわしいアシスタントです。次のレシピ一覧それぞれに、ジャンル・区分・気分タグ・調理時間の目安を付けてください。',
+    '',
+    '# ルール',
+    `- genre は ${GENRES.map(x=>`「${x}」`).join('')} のどれか1つ`,
+    `- cat は ${CATS.map(x=>`「${x}」`).join('')} のどれか1つ（ご飯・麺＝丼・パスタ・うどんなど主食を兼ねるもの）`,
+    `- tags は次の中から当てはまるものを0〜3個：${MOODS.join('、')}`,
+    '- time は調理時間の目安（分・整数）',
+    kind==='ing' ? '- ingredients は「材料名 分量」を1行ずつ（改行は \\n）。ページが開けない・材料が見つからない場合は "" にし、推測で材料を作らないでください' : null,
+    '- 一覧にないレシピを足したり、id を変えたりしないでください',
+    '- 回答は次の形式のJSON配列だけを ```json のコードブロックで出してください',
+    fmt,
+    '',
+    '# レシピ一覧',
+    ...lines
+  ].filter(x=>x!==null).join('\n');
+}
+function extractJsonArray(text){
+  const m=text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const body=m?m[1]:text;
+  const a=body.indexOf('['), b=body.lastIndexOf(']');
+  if(a<0 || b<a) throw new Error('JSONが見つかりません');
+  const arr=JSON.parse(body.slice(a,b+1));
+  if(!Array.isArray(arr)) throw new Error('配列ではありません');
+  return arr;
+}
+function applyAiAnswer(text){
+  const arr=extractJsonArray(text);
+  let n=0, ing=0, unknown=0;
+  for(const x of arr.slice(0,2000)){
+    if(!x || typeof x!=='object') continue;
+    const r=state.recipes.find(y=>y.id===String(x.id||''));
+    if(!r){ unknown++; continue; }
+    let ch=false;
+    if(GENRES.includes(x.genre) && !r.genre){ r.genre=x.genre; ch=true; }
+    if(CATS.includes(x.cat) && !r.cat){ r.cat=x.cat; ch=true; }
+    if(Array.isArray(x.tags) && !r.tags.length){ const t=[...new Set(x.tags.map(String).filter(t=>MOODS.includes(t)))].slice(0,4); if(t.length){ r.tags=t; ch=true; } }
+    const tm=num(x.time,1,999); if(tm && !r.time){ r.time=Math.round(tm); ch=true; }
+    if(typeof x.ingredients==='string' && x.ingredients.trim() && !parseIngredients(r.ing).length){ r.ing=x.ingredients.replace(/\\n/g,'\n').slice(0,6000); ing++; ch=true; }
+    if(ch){ r.upd=Date.now(); n++; }
+  }
+  save();
+  return {n, ing, unknown};
+}
+function openAi(kind){
+  kind=kind||'tag';
+  const BATCH = kind==='ing' ? 10 : 40;
+  const all=aiTargets(kind);
+  let page=0;
+  const kindSel=seg([['tag','タグ・ジャンルを付ける'],['ing','URLから材料を取る']], kind, v=>{ d.close(); openAi(v); });
+  const ta=h('textarea',{rows:'8', class:'prompt', readonly:true});
+  const info=h('p',{class:'hint'});
+  const ans=h('textarea',{rows:'5', class:'prompt', placeholder:'AIの回答（```json … ``` の部分、または回答全体）をここに貼り付け'});
+  try{ ans.value=sessionStorage.getItem(DRAFT_KEY)||''; }catch(e){}
+  ans.addEventListener('input',()=>{ try{ sessionStorage.setItem(DRAFT_KEY, ans.value); }catch(e){} });
+  const pages=Math.max(1,Math.ceil(all.length/BATCH));
+  const prevB=h('button',{class:'btn small', onclick:()=>{ if(page>0){ page--; draw(); } }},'← 前');
+  const nextB=h('button',{class:'btn small', onclick:()=>{ if(page<pages-1){ page++; draw(); } }},'次 →');
+  const draw=()=>{
+    const list=all.slice(page*BATCH,(page+1)*BATCH);
+    ta.value=list.length?buildAiPrompt(kind,list):'';
+    info.textContent = all.length ? `対象 ${all.length}件（${pages}回に分けます：${page+1}/${pages}回目）` : (kind==='ing'?'材料が空でURLがあるレシピはありません。':'未設定のレシピはありません（材料が入っているレシピが対象です）。');
+  };
+  const d=dialog('🤖 AIでまとめて整理',
+    kindSel,
+    h('p',{class:'hint', style:'margin-top:10px'}, kind==='ing'
+      ? 'ブックマークから取り込んだレシピなど、材料が空のものに材料を入れます。ウェブページを開けるAI（Claudeなど）で使ってください。'
+      : 'レシピ名と主な材料をAIに渡して、ジャンル・区分（主菜/副菜…）・気分タグ・時間を付けてもらいます。すでに入っている項目は上書きしません。'),
+    info,
+    h('div',{class:'lbl'},'① 指示文をコピーしてAIに貼る'),
+    ta,
+    h('div',{class:'row', style:'margin-top:6px'}, h('button',{class:'btn primary', onclick:()=>{ if(ta.value) copyText(ta.value); }},'📋 指示文をコピー'), prevB, nextB),
+    h('div',{class:'lbl'},'② AIの回答を貼り付けて反映'),
+    ans,
+    h('p',{class:'hint'},'AIに渡るのはレシピ名・材料名・URLだけです（メモや冷蔵庫の中身は渡しません）。'),
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn', onclick:()=>d.close()},'閉じる'),
+      h('button',{class:'btn primary', onclick:()=>{
+        try{
+          const r=applyAiAnswer(ans.value);
+          ans.value=''; try{ sessionStorage.removeItem(DRAFT_KEY); }catch(e){}
+          toast(`${r.n}件に反映しました${r.ing?`（うち材料 ${r.ing}件）`:''}${r.unknown?`・${r.unknown}件はidが見つかりません`:''}`);
+          render(); if(page<pages-1){ page++; } draw();
+        }catch(e){ toast('回答を読み取れませんでした。```json から始まる部分を貼り付けてください'); }
+      }},'反映する')));
+  draw();
+}
+function openConsult(ranked){
+  const fam=state.settings.family.trim();
+  const pantry=[...state.pantry].sort((a,b)=>prio(b)-prio(a)).map(p=>{ const m=pantryMarks(p).map(x=>x[0]); return `- ${p.name}（${p.place}${m.length?'・'+m.join('・'):''}）`; });
+  const cand=ranked.slice(0,12).map((x,i)=>`${i+1}. ${x.r.name}（${catOf(x.r)}／使う：${[...x.m.have,...x.m.sub].map(y=>y.p.name).join('・')||'なし'}／足りない：${x.m.miss.map(y=>displayOf(y.it.key,y.it.name)).join('・')||'なし'}）`);
+  const text=[
+    '今日の夕飯の献立を一緒に考えてください。',
+    '', '# 冷蔵庫にあるもの', ...(pantry.length?pantry:['- （登録なし）']),
+    '', '# 今日の気分・条件', `- ${[...view.moods, view.time?`${view.time}分以内`:'', view.cat?`${view.cat}を探している`:''].filter(Boolean).join('・')||'特になし'}`,
+    fam ? '\n# 家族のメモ\n'+fam : null,
+    '', '# 手持ちのレシピの候補（アプリの提案順）', ...(cand.length?cand:['（候補なし）']),
+    '', '# お願い',
+    '- 主菜・副菜・汁物の組み合わせを2案出してください',
+    '- できるだけ候補のレシピを使い、「特売」「今日買った」「早めに」の食材を優先してください',
+    '- 候補にない料理を提案する場合は、作り方の要点も短く書いてください',
+    '- 足りない食材があれば、最後に買い物リストとしてまとめてください'
+  ].filter(x=>x!==null).join('\n');
+  const ta=h('textarea',{rows:'12', class:'prompt', readonly:true}); ta.value=text;
+  const d=dialog('🤖 AIに献立を相談',
+    h('p',{class:'hint'},'冷蔵庫の中身と候補のレシピをまとめた相談文です。コピーして、ClaudeなどのAIに貼り付けてください。'),
+    ta,
+    h('div',{class:'dlgbtns'}, h('button',{class:'btn', onclick:()=>d.close()},'閉じる'), h('button',{class:'btn primary', onclick:()=>copyText(text)},'📋 コピー')));
+}
+
+/* ----- 設定 ----- */
+function renderSettings(){
+  const f=document.createDocumentFragment();
+  const fileIn=h('input',{type:'file', multiple:true, hidden:true, accept:'.csv,.zip,.html,.htm,.json,text/csv,application/zip,text/html,application/json',
+    onchange:e=>{ const fs=[...e.target.files]; e.target.value=''; importRecipeFiles(fs); }});
+  f.append(h('section',{class:'card', id:'import'}, h('h2',{},'📥 レシピを取り込む'),
+    h('div',{class:'drop'}, h('div',{}, 'NotionのCSV・zip、ブックマークのHTMLを選ぶか、ここにドロップ'),
+      h('div',{class:'row', style:'justify-content:center;margin-top:10px'}, h('button',{class:'btn primary', onclick:()=>fileIn.click()},'ファイルを選ぶ'), fileIn,
+        h('button',{class:'btn', onclick:()=>openRecipe(null)},'✍️ 手入力で追加'),
+        state.recipes.length?null:h('button',{class:'btn', onclick:loadSample},'サンプルで試す'))),
+    h('details',{class:'help'}, h('summary',{},'Notionからの書き出し方'),
+      h('ul',{},
+        h('li',{},'Notionでレシピのデータベースを開き、右上の「…」→「エクスポート」'),
+        h('li',{},'形式は「Markdown & CSV」を選び、書き出されたzipをそのまま選べばOKです'),
+        h('li',{},'「名前」「URL」「材料」「ジャンル」「スコア」「調理時間」「コメント」の列を読み込みます（列名に「材料」を含む列が材料になります）'),
+        h('li',{},'もう一度取り込むと、同じURL・同じ名前のレシピは内容を更新します（アプリで付けたタグや作った日は残ります）'))),
+    h('details',{class:'help'}, h('summary',{},'Chromeのブックマークの書き出し方'),
+      h('ul',{},
+        h('li',{},'パソコンのChrome：ブックマークマネージャ（Ctrl+Shift+O）→ 右上の︙ →「ブックマークをエクスポート」'),
+        h('li',{},'書き出したHTMLを選ぶと、取り込むフォルダを選べます'))),
+    h('div',{class:'row', style:'margin-top:10px'},
+      h('button',{class:'btn', onclick:()=>openAi('tag')},'🤖 AIでまとめて整理'),
+      h('button',{class:'btn', onclick:exportCsv},'📤 レシピ帳をCSVで書き出す'))));
+
+  const dev=h('input',{type:'text', class:'grow', maxlength:'30', value:state.settings.device, placeholder:'ファビオ', onchange:e=>{ state.settings.device=e.target.value.trim(); save(); }});
+  const jsonIn=h('input',{type:'file', hidden:true, accept:'.json,application/json,text/plain', onchange:e=>{ const file=e.target.files[0]; e.target.value=''; if(file) importBackup(file); }});
+  f.append(h('section',{class:'card'}, h('h2',{},'👫 夫婦で共有'),
+    h('label',{class:'field'}, h('span',{},'この端末の名前（共有のときに表示）'), dev),
+    h('div',{class:'lbl'},'毎日の共有：冷蔵庫・買い物リスト・きょうの献立'),
+    h('button',{class:'btn primary', onclick:shareLink},'🔗 共有リンクを送る'),
+    h('div',{class:'lbl', style:'margin-top:14px'},'ときどき：レシピ帳まるごと（JSONファイル）'),
+    h('div',{class:'row'},
+      h('button',{class:'btn', onclick:shareFile},'📦 ファイルで送る'),
+      h('button',{class:'btn', onclick:()=>jsonIn.click()},'受け取ったファイルを読み込む'), jsonIn),
+    h('details',{class:'help'}, h('summary',{},'しくみと使い方'),
+      h('ul',{},
+        h('li',{},'共有リンクは、データをURLの「#」より後ろに入れています。この部分はインターネット上のどこにも送られず、開いた端末の中だけで読み取ります'),
+        h('li',{},'受け取った側は「合わせる」を選ぶと、両方の内容がまとまります。使い切った物は相手側でも消えます'),
+        h('li',{},'レシピ帳は量が多いのでファイルで送ります。iPhoneはLINEで受け取ったファイルを「ファイル」アプリに保存してから読み込んでください'),
+        h('li',{},'はじめて使う相手には、まずレシピ帳のファイルを送ってください')))));
+
+  const st=new Set(state.settings.staples);
+  const cand=DICT.filter(e=>['season','sauce','aroma'].includes(e.kind) || ['ご飯','パン','卵','牛乳'].includes(e.key));
+  const custom=state.settings.staples.filter(k=>!cand.some(e=>e.key===k));
+  const addSt=h('input',{type:'text', class:'grow', placeholder:'例：粉末だし', maxlength:'30'});
+  f.append(h('section',{class:'card'}, h('h2',{},'🧂 いつもある物（判定から外す）'),
+    h('p',{class:'hint'},'ここで選んだ物は、冷蔵庫に入れなくても「ある」とみなします。'),
+    h('div',{class:'chips'}, [...cand.map(e=>e.key), ...custom].map(k=>chip(displayOf(k), st.has(k), ()=>{ state.settings.staples = st.has(k) ? state.settings.staples.filter(x=>x!==k) : [...state.settings.staples,k]; save(); render(); }))),
+    h('div',{class:'row', style:'margin-top:10px'}, addSt, h('button',{class:'btn', onclick:()=>{ const v=addSt.value.trim(); if(!v) return; const k=keyOf(v); if(!state.settings.staples.includes(k)) state.settings.staples.push(k); save(); render(); }},'追加'),
+      h('button',{class:'btn small ghost', onclick:()=>{ if(!confirm('初期設定に戻しますか？')) return; state.settings.staples=[...DEFAULT_STAPLES]; save(); render(); }},'初期設定に戻す'))));
+
+  const from=h('input',{type:'text', class:'grow', placeholder:'レシピでの書き方（例：豚小間）', maxlength:'40'});
+  const to=h('input',{type:'text', class:'grow', placeholder:'同じ食材（例：豚こま）', maxlength:'40'});
+  f.append(h('section',{class:'card'}, h('h2',{},'🔤 言い換え辞書'),
+    h('p',{class:'hint'},'「玉ねぎ＝たまねぎ」「豚こま→豚肉」などの主な言い換えは入っています。うまく突き合わない食材があれば追加してください。'),
+    h('div',{class:'row'}, from, h('span',{class:'muted'},'＝'), to, h('button',{class:'btn', onclick:()=>{
+      const a=from.value.trim(), b=to.value.trim(); if(!a||!b){ toast('両方入れてください'); return; }
+      state.settings.aliases=state.settings.aliases.filter(x=>norm(x.from)!==norm(a)); state.settings.aliases.push({from:a,to:b});
+      keyCache.clear(); parseCache.clear(); state.pantry.forEach(p=>p.key=keyOf(p.name)); save(); render(); toast('追加しました');
+    }},'追加')),
+    state.settings.aliases.length ? h('ul',{class:'list', style:'margin-top:6px'}, state.settings.aliases.map(a=>h('li',{class:'li'}, h('span',{style:'flex:1'}, `${a.from} ＝ ${a.to}`),
+      h('button',{class:'btn ghost small', 'aria-label':'削除', onclick:()=>{ state.settings.aliases=state.settings.aliases.filter(x=>x!==a); keyCache.clear(); parseCache.clear(); state.pantry.forEach(p=>p.key=keyOf(p.name)); save(); render(); }},'✕')))) : null,
+    h('div',{class:'row', style:'margin-top:10px'}, (()=>{ const t=h('input',{type:'text', class:'grow', placeholder:'食材名を入れて判定を確認', maxlength:'40'}); const out=h('span',{class:'hint', style:'margin:0'});
+      t.addEventListener('input',()=>{ const v=t.value.trim(); if(!v){ out.textContent=''; return; } const e=lookup(v); out.textContent = e ? `→「${e.name}」（${e.group!==e.name?e.group+'の仲間':'総称'}）` : '→ 辞書にありません（名前どうしで突き合わせます）'; });
+      return [t,out]; })())));
+
+  const fam=h('textarea',{rows:'2', placeholder:'大人2人・子ども2人。子どもは辛いものが苦手 など'}); fam.value=state.settings.family;
+  fam.addEventListener('change',()=>{ state.settings.family=fam.value.slice(0,500); save(); });
+  f.append(h('section',{class:'card'}, h('h2',{},'👪 家族のメモ'), h('p',{class:'hint'},'「AIに献立を相談」の文章に入ります。'), fam));
+
+  const bk=h('input',{type:'file', hidden:true, accept:'.json,application/json,text/plain', onchange:e=>{ const file=e.target.files[0]; e.target.value=''; if(file) importBackup(file); }});
+  f.append(h('section',{class:'card'}, h('h2',{},'💾 バックアップ'),
+    h('p',{class:'hint'},'データはこのブラウザの中だけに保存されています。ブラウザのデータを消すと消えるため、ときどき書き出してください。'),
+    h('div',{class:'row'},
+      h('button',{class:'btn primary', onclick:()=>download(`献立ナビ_バックアップ_${today()}.json`, JSON.stringify(state,null,1),'application/json')},'バックアップを書き出す'),
+      h('button',{class:'btn', onclick:()=>bk.click()},'バックアップを読み込む'), bk,
+      h('button',{class:'btn danger', onclick:()=>{ if(!confirm('レシピ・冷蔵庫・買い物リスト・設定をすべて削除します。元に戻せません。よろしいですか？')) return; state=freshState(); view.focus=null; save(); render(); toast('削除しました'); }},'すべて削除')),
+    h('details',{class:'help'}, h('summary',{},'iPhone・Androidで使うときのコツ'),
+      h('ul',{},
+        h('li',{},'iPhone（Safari）：共有ボタン →「ホーム画面に追加」で、アプリのように開けます'),
+        h('li',{},'Android（Chrome）：右上の︙ →「ホーム画面に追加」'),
+        h('li',{},'iPhoneのSafariは、長いあいだ開かなかったサイトのデータを消すことがあります。ホーム画面に追加して使い、ときどきバックアップを書き出すと安心です')))));
+
+  f.append(h('section',{class:'card'}, h('h2',{},'🔒 セキュリティについて'),
+    h('p',{},'このページは、外部のサーバーと一切通信しない設定（Content Security Policy）にしています。レシピや冷蔵庫の中身がインターネットやAIに送られることはありません。'),
+    h('p',{class:'hint'},'AIへの相談は、指示文をコピーしてご自身でAIに貼り付ける方式です。レシピのページを開くときは、どのページから来たかを相手のサイトに伝えない設定にしています。')));
+  return f;
+}
+function csvCell(v){
+  let s=String(v==null?'':v);
+  if(/^[=+\-@\t\r]/.test(s)) s="'"+s;
+  return /[",\r\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function exportCsv(){
+  if(!state.recipes.length){ toast('レシピがありません'); return; }
+  const head=['名前','URL','ジャンル','区分','気分タグ','調理時間','スコア','材料・分量詳細','メモ','最後に作った日'];
+  const rows=state.recipes.map(r=>[r.name,r.url,r.genre,r.cat||guessCat(r.name),r.tags.join('、'),r.time||'',r.score?'★'.repeat(r.score):'',r.ing,r.memo,r.last]);
+  download(`献立ナビ_レシピ帳_${today()}.csv`, '\uFEFF'+[head,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+async function shareFile(){
+  const name=`献立ナビ_レシピ帳_${today()}.json`;
+  const text=JSON.stringify({...state, settings:{...state.settings}});
+  try{
+    const file=new File([text], name, {type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'きょうの献立ナビ レシピ帳'}); return; }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  download(name, text, 'application/json');
+  toast('ファイルを保存しました。LINEなどで送ってください');
+}
+async function importBackup(file){
+  let data;
+  try{ data=sanitize(JSON.parse(decodeText(await file.arrayBuffer()))); if(!data) throw new Error('bad'); }
+  catch(e){ alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。'); return; }
+  const mode=h('select',{}, h('option',{value:'merge'},'自分の内容と合わせる（おすすめ）'), h('option',{value:'replace'},'このファイルの内容で置き換える'));
+  const d=dialog('ファイルを読み込む',
+    h('p',{}, `レシピ ${data.recipes.length}件・冷蔵庫 ${data.pantry.length}品・買い物 ${data.shop.length}品`),
+    h('label',{class:'field'}, h('span',{},'読み込み方'), mode),
+    h('p',{class:'hint'},'「合わせる」は、同じレシピは新しく更新された方を残し、新しいレシピは追加します。設定（端末の名前など）はこちらのものを使います。'),
+    h('div',{class:'dlgbtns'},
+      h('button',{class:'btn', onclick:()=>d.close()},'キャンセル'),
+      h('button',{class:'btn primary', onclick:()=>{
+        if(mode.value==='replace'){ const dev=state.settings.device; state=data; if(dev) state.settings.device=dev; }
+        else {
+          const before=state.recipes.length;
+          for(const r of data.recipes){
+            if(state.tomb.recipe[r.id] && state.tomb.recipe[r.id]>=r.upd) continue;
+            const ex=state.recipes.find(x=>x.id===r.id) || state.recipes.find(x=>(r.url && x.url===r.url) || norm(x.name)===norm(r.name));
+            if(ex){ if(r.upd>ex.upd) Object.assign(ex,{...r, id:ex.id}); } else state.recipes.push(r);
+          }
+          for(const [id,t] of Object.entries(data.tomb.recipe)){ const ex=state.recipes.find(x=>x.id===id); if(ex && t>ex.upd) state.recipes=state.recipes.filter(x=>x!==ex); if(!state.tomb.recipe[id]||state.tomb.recipe[id]<t) state.tomb.recipe[id]=t; }
+          state.pantry=mergeList(state.pantry, data.pantry, pk, state.tomb.pantry, data.tomb.pantry);
+          state.shop=mergeList(state.shop, data.shop, sk, state.tomb.shop, data.tomb.shop);
+          state.menu=mergeList(state.menu, data.menu, mk, state.tomb.menu, data.tomb.menu);
+          for(const a of data.settings.aliases) if(!state.settings.aliases.some(x=>norm(x.from)===norm(a.from))) state.settings.aliases.push(a);
+          toast(`レシピ ${state.recipes.length-before}件を追加しました`);
+        }
+        keyCache.clear(); parseCache.clear(); view.focus=null; save(); d.close(); render();
+        if(mode.value==='replace') toast('読み込みました');
+      }},'読み込む')));
+}
+
+/* ===== サンプル ===== */
+function loadSample(){
+  const S=[
+    ['豚こまとキャベツの味噌炒め','和食','主菜',['がっつり','時短'],15,4,'豚こま切れ肉 200g\nキャベツ 1/4個\nピーマン 2個\n味噌 大さじ2\n砂糖 小さじ2\n酒 大さじ1\nごま油 小さじ2'],
+    ['鶏ももの照り焼き','和食','主菜',['がっつり','子ども向け'],20,5,'鶏もも肉 1枚\nしょうゆ 大さじ2\nみりん 大さじ2\n砂糖 小さじ1\nサラダ油 小さじ1\nレタス 適宜'],
+    ['豚バラ大根','和食','主菜',['こってり','作り置き向き'],30,4,'豚バラ肉 150g\n大根 1/3本\nしょうが 1かけ\nしょうゆ 大さじ2\n砂糖 大さじ1\nみりん 大さじ1\n水 200ml'],
+    ['鮭のバターしょうゆ焼き','和食','主菜',['時短','子ども向け'],15,4,'生鮭 2切れ\nしめじ 1/2パック\nバター 10g\nしょうゆ 小さじ2\n塩こしょう 少々'],
+    ['麻婆豆腐','中華','主菜',['がっつり','お酒に合う'],20,4,'豆腐 1丁\n豚ひき肉 150g\n長ねぎ 1/2本\n豆板醤 小さじ1\n甜麺醤 大さじ1\n鶏がらスープの素 小さじ1\n片栗粉 大さじ1\nごま油 小さじ1'],
+    ['白菜と豚バラのミルフィーユ鍋','和食','主菜',['あっさり'],25,3,'白菜 1/4個\n豚バラ肉 200g\nだし汁 400ml\nしょうゆ 大さじ1\nポン酢 適量'],
+    ['ほうれん草のおひたし','和食','副菜',['さっぱり','あっさり','作り置き向き'],10,3,'ほうれん草 1束\nしょうゆ 小さじ2\nかつお節 適量'],
+    ['きゅうりとわかめの酢の物','和食','副菜',['さっぱり','時短'],10,3,'きゅうり 1本\n乾燥わかめ 大さじ1\n酢 大さじ2\n砂糖 大さじ1\n塩 少々'],
+    ['卵とトマトの中華炒め','中華','副菜',['時短','子ども向け'],10,4,'卵 3個\nトマト 2個\n鶏がらスープの素 小さじ1/2\n塩こしょう 少々\nサラダ油 大さじ1'],
+    ['じゃがいもとベーコンのソテー','洋食','副菜',['子ども向け','お酒に合う'],15,4,'じゃがいも 2個\nベーコン 3枚\nオリーブオイル 大さじ1\n塩こしょう 少々\nパセリ 適宜'],
+    ['豆腐とわかめの味噌汁','和食','汁物',['あっさり','時短'],10,3,'豆腐 1/2丁\n乾燥わかめ 小さじ2\n長ねぎ 少々\nだし汁 600ml\n味噌 大さじ2'],
+    ['ナポリタン','洋食','ご飯・麺',['子ども向け','がっつり'],20,4,'スパゲティ 200g\nウインナー 4本\n玉ねぎ 1/2個\nピーマン 2個\nケチャップ 大さじ5\nバター 10g\n粉チーズ 適宜']
+  ];
+  const r=mergeImported(S.map(([name,genre,cat,tags,time,score,ing])=>({name,genre,cat,tags,time,score,ing})),'sample');
+  if(!state.pantry.length){
+    const back=n=>ymd(new Date(Date.now()-n*86400000));
+    const P=[['豚こま','冷蔵',0,1,1],['キャベツ','冷蔵',5,0,0],['卵','冷蔵',2,0,0],['長ねぎ','冷蔵',1,0,0],['豆腐','冷蔵',3,0,0],['玉ねぎ','常温',6,0,0],['生鮭','冷凍',4,0,0]];
+    for(const [name,place,ago,bought,sale] of P) state.pantry.push({id:uid(), name, key:keyOf(name), place, added:back(ago), bought:bought?back(ago):'', sale:sale?back(ago):'', upd:Date.now()});
+    save();
+  }
+  view.focus=null; view.tab='suggest'; render(); toast(`サンプルのレシピ ${r.add}件と冷蔵庫を入れました`);
+}
+
+/* ===== ドラッグ＆ドロップ（パソコン） ===== */
+let dragDepth=0;
+const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+document.addEventListener('dragenter',e=>{ if(!hasFiles(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+document.addEventListener('dragover',e=>{ if(!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect='copy'; });
+document.addEventListener('dragleave',()=>{ dragDepth=Math.max(0,dragDepth-1); if(!dragDepth) document.body.classList.remove('dragging'); });
+document.addEventListener('drop',e=>{ if(!hasFiles(e)) return; e.preventDefault(); dragDepth=0; document.body.classList.remove('dragging'); importRecipeFiles([...e.dataTransfer.files]); });
+
+/* ===== 起動 ===== */
+window.addEventListener('storage',e=>{ if(e.key===STORE_KEY && !document.querySelector('dialog[open]')){ state=load(); render(); } });
+// 日付が変わってから開き直したときは表示を更新（「今日買った」「◯日目」を正しくする）
+let renderedDay=today();
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && renderedDay!==today() && !document.querySelector('dialog[open]')){ renderedDay=today(); view.focus=null; render(); } });
+function checkHash(){
+  const m=location.hash.match(/^#share=([A-Za-z0-9_-]+)$/);
+  if(!m) return;
+  history.replaceState(null,'',location.pathname+location.search);
+  receiveShare(m[1]);
+}
+window.addEventListener('hashchange',checkHash);
+render();
+checkHash();
+})();
+</script>
+</body>
+</html>
