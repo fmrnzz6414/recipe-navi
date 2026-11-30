@@ -8,7 +8,7 @@ Notionやブックマークで集めたレシピを取り込んで使えます�
 
 ## ▶ 使ってみる
 
-**https://YOUR-NAME.github.io/recipe-navi/**
+**https://fmrnzz6414.github.io/recipe-navi/**
 
 <!-- 公開後、YOUR-NAME をGitHubのユーザー名に書き換えてください -->
 
@@ -82,4 +82,4 @@ Android の Chrome、iPhone の Safari（iOS 16.4以降）、パソコンの Chr
 
 ---
 
-作者：YOUR-NAME ／ ご意見・不具合報告は [Issues](../../issues) からどうぞ
+作者：fmrnzz6414 ／ ご意見・不具合報告は [Issues](../../issues) からどうぞ
